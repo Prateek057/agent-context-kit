@@ -1,6 +1,7 @@
 // generated-by: modernprint <version> | commit: <sha> | date: <YYYY-MM-DD> | status: draft, review before relying on it
 // Draft only. Phase 1 writes it under <out>/architecture/; nothing compiles it there.
-// Slice 0 copies it to src/test/java/<base package path>/ and adds the dependency:
+// Slice 0 copies it to src/test/java/<base package path>/, copies architecture/archunit.properties to
+// src/test/resources/ (needed: freeze(...) fails without it) and adds the dependency:
 //   com.tngtech.archunit:archunit-junit5 (or archunit-junit4 for JUnit 4), test scope.
 // Rules are at boundary level (modules and layers), matching 04 "Boundaries to keep". No class-level rules.
 package <base.package>;

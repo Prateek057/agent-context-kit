@@ -65,5 +65,7 @@ Record in `06-test-baseline.md`, with the commit SHA:
 
 Adding JaCoCo, PIT, ArchUnit or ApprovalTests is a build change. Propose it as slice 0. Apply it only in
 Phase 3, after approval. If Phase 1 ran with `--arch-rules`, slice 0 copies
-`<out>/architecture/ArchitectureRulesTest.java` to `src/test/java/<base package>/`, adds the ArchUnit test
-dependency, and commits the first `archunit_store/` (the frozen baseline of today's violations).
+`<out>/architecture/ArchitectureRulesTest.java` to `src/test/java/<base package>/` and
+`<out>/architecture/archunit.properties` to `src/test/resources/`. Without that file, every `freeze(...)` rule
+fails on its first run. Slice 0 also adds the ArchUnit test dependency and commits the first `archunit_store/`
+(the frozen baseline of today's violations). After that, set `allowStoreCreation=false` for CI.

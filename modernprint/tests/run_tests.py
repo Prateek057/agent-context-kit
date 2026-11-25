@@ -143,6 +143,12 @@ check(au.startswith("// generated-by: modernprint <version>") and all(k in au fo
 check(all(k in skill for k in ("--arch-detail", "big-picture", "--arch-rules")), "SKILL.md: arch flags documented")
 check(all(k in phase1 for k in ("--arch-detail overview", "--arch-rules", "freeze(")), "phase1-discovery: arch levels and rules")
 check("--arch-rules" in (refs / "phase2-recipes.md").read_text(), "phase2-recipes: slice 0 applies ArchUnit draft")
+props = refs / "templates/architecture/archunit.properties"
+check(props.exists() and "freeze.store.default.allowStoreCreation=true" in props.read_text()
+      and "archunit.properties" in (refs / "phase2-recipes.md").read_text(),
+      "archunit.properties template: freeze store creation enabled, copied in slice 0")
+check(f'VERSION = "{json.loads((HERE.parent / "plugin.json").read_text())["version"]}"'
+      in (HERE.parent / "skills/modernprint/scripts/inventory.py").read_text(), "inventory.py VERSION matches plugin.json")
 
 print("ALL PASSED" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

@@ -75,7 +75,7 @@ Read [references/phase1-discovery.md](references/phase1-discovery.md) before sta
 5. **Architecture.** Big picture first, at the level `--arch-detail` sets (default: system context and
    containers as Mermaid diagrams, no classes). Write current and target architecture for the selected goals,
    with the "boundaries to keep" (AR-IDs), and one ADR proposal per real decision (`<out>/adr/`). With
-   `--arch-rules`, also draft `<out>/architecture/ArchitectureRulesTest.java` from the template.
+   `--arch-rules`, also draft `<out>/architecture/ArchitectureRulesTest.java` and `archunit.properties` from the templates.
 6. **Contracts capture plan.** How to freeze external behaviour before migrating: OpenAPI from the running app
    (springdoc or springfox), DB schema from migrations (Flyway/Liquibase) or SchemaSpy, message schemas.
 7. **Test baseline.** Coverage per REQ, gaps, the characterization tests to add first (ApprovalTests or
@@ -100,7 +100,7 @@ Templates for every document: [references/templates/](references/templates/). Th
 <out>/04-architecture-target.md  05-contracts-capture.md  06-test-baseline.md  07-risks.md
 <out>/08-migration-plan.md  09-open-questions.md  10-tech-debt.md  11-priorities.md  12-learnings.md
 <out>/review-session.md  adr/ADR-NNN-*.md  contracts/rules.yaml  inventory.json
-<out>/architecture/ArchitectureRulesTest.java   (only with --arch-rules)
+<out>/architecture/ArchitectureRulesTest.java  archunit.properties   (only with --arch-rules)
 ```
 
 Then ask the user to review `02-requirements.md`, `contracts/rules.yaml`, `08-migration-plan.md`,

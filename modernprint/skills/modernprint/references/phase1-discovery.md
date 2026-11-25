@@ -76,7 +76,9 @@ No packages, classes or methods. Architecture talks with sponsors and tech leads
   container cites evidence: build files, `application.*`, deployment descriptors, client classes, `@JmsListener`,
   `@FeignClient`, JDBC URLs. Link to `00-inventory.md` for numbers.
 - Target (04): the same container diagram with changed and new elements marked; the change table; "Boundaries
-  to keep" (AR-IDs) as plain-language rules. Only what the selected goals change.
+  to keep" (AR-IDs) as plain-language rules. Only what the selected goals change. Mark a container `changed`
+  or `new` only if a row in the change table, backed by an ADR, says so. A version bump nobody decided (for
+  example a database server upgrade the goals do not need) goes to open questions, not into the diagram.
 - One ADR proposal per decision, for example: Boot 3 and Spring Security 6 approach, EJB transaction mapping,
   springfox → springdoc, Kotlin interop rules, module boundaries. ADR status is `proposed`.
 
@@ -89,7 +91,7 @@ No packages, classes or methods. Architecture talks with sponsors and tech leads
 Still no class-level diagrams. Use it when the team needs to plan slices, not for the first architecture talk.
 Without the flag, delete those sections from the templates.
 
-**`--arch-rules`** (opt-in): also write `<out>/architecture/ArchitectureRulesTest.java` from the template, with
+**`--arch-rules`** (opt-in): also write `<out>/architecture/ArchitectureRulesTest.java` and `archunit.properties` from the templates, with
 the base package, layer packages and AR-IDs from 04 filled in. Rules stay at module and layer level:
 - current rules use `freeze(...)`, so today's violations are recorded and only new ones fail;
 - target rules carry `@ArchIgnore` and name the slice that enables them.
