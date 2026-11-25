@@ -52,7 +52,7 @@ The lower stages are mostly precise formats for agents and CI. Documents that **
 | Implementation | coding conventions (`patterns`) | describes | generated, reviewed | codeprint |
 | Testing | acceptance tests from REQ-IDs; test conventions (`test-patterns`) | decides / describes | QA + developers | contextprint, testprint |
 | Deployment and operations | infra conventions (`infra-patterns`) | describes | platform team | infraprint |
-| Maintenance and modernization | discovery, slice plan, gated migration | describes, then proposes decisions | team + architect | modernprint |
+| Maintenance and modernization | discovery, slice plan, gated migration | describes, then proposes decisions | team + architect | modernprint (Java/Kotlin for now) |
 | Across all stages | `AGENTS.md`: a short table that says which file to open for which task | routes | team | contextprint checks it; every tool adds one line |
 
 Changes flow **down** (requirement → spec → contract → test → code). Discoveries flow **up** as proposals that
@@ -84,7 +84,10 @@ The kit combines known practices. It does not invent a new process.
 | [codeprint](./codeprint/) | Samples the code and writes a draft *coding conventions* skill with evidence counts. | `<skills dir>/patterns/`, `use-patterns/` |
 | [testprint](./testprint/) | Samples the tests and writes a draft *testing conventions* skill. It checks traceability to requirement IDs. | `<skills dir>/test-patterns/`, `use-test-patterns/` |
 | [infraprint](./infraprint/) | Samples the infrastructure and deploy code and writes a draft *infra conventions* skill. It never applies changes. | `<skills dir>/infra-patterns/`, `use-infra-patterns/` |
-| [modernprint](./modernprint/) | Java/Kotlin modernization in phases: tool vetting (doctor), discovery drafts that keep business intent (REQ-IDs, rules, slice plan), OpenRewrite dry runs, and a guarded slice migration behind test gates. | `modernization/` (drafts), local branch in Phase 3 |
+| [modernprint](./modernprint/) | **Java/Kotlin only for now; other languages later.** Modernization in phases: tool vetting (doctor), discovery drafts that keep business intent (REQ-IDs, rules, slice plan), OpenRewrite dry runs, and a guarded slice migration behind test gates. | `modernization/` (drafts), local branch in Phase 3 |
+
+> [!NOTE]
+> modernprint supports **Java and Kotlin (JVM) repositories only** for now. Support for other languages (for example .NET, Python, JavaScript/TypeScript) is planned and will be added later.
 
 The skills dir is `.claude/skills/` on Claude Code, `.gemini/skills/` on Gemini CLI and `.agents/skills/` everywhere else.
 

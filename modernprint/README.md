@@ -1,5 +1,8 @@
 # modernprint
 
+> [!NOTE]
+> modernprint supports **Java and Kotlin (JVM) repositories only** for now. Support for other languages (for example .NET, Python, JavaScript/TypeScript) is planned and will be added later.
+
 Plans and drives the modernization of Java and Kotlin repositories without losing business intent. It
 covers JDK upgrades, Spring Boot 2 → 3 and jakarta, dependencies and CVEs, Java → Kotlin, Kotlin upgrades,
 legacy framework swaps (EJB, Struts, JSF, plain JAX-RS), monolith decomposition and cloud-native readiness.

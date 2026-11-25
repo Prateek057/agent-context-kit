@@ -12,6 +12,12 @@ every requirement is traced to its source code and to a test before any code cha
 [references/generated-output.md](references/generated-output.md): provenance line, `(observed n/m)` or `(inferred)`
 labels, links to contracts instead of copied values, about 200 lines per file.
 
+## Scope
+
+This version supports Java and Kotlin (JVM) repositories only. Other languages will be added later. If
+the inventory finds no Maven or Gradle build and no Java or Kotlin sources, stop after Phase 0. Tell the user
+that modernprint does not support this stack yet, and suggest blueprint/contextprint for the context layer.
+
 ## Arguments
 
 | Argument | Values | Default |

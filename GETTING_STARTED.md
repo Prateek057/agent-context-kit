@@ -60,7 +60,7 @@ flowchart LR
 | 2 Decide | requirements, design, specification | What must be true? | contextprint scaffold and writer | `REQUIREMENTS.md`, `architecture.md`, ADRs, `spec.md`, contracts, acceptance tests, `AGENTS.md` |
 | 3 Describe | implementation, testing, deployment | How is it done here today? | codeprint, testprint, infraprint (through blueprint) | convention skills under the host's skills dir |
 | 4 Build and keep true | development, review, CI | Is everything still consistent? | blueprint refresh, contextprint audit in CI | refreshed skills, audit gate |
-| 5 Evolve | maintenance, modernization | How do we change the platform without changing the business? | modernprint | `modernization/` drafts, patches, slice branches |
+| 5 Evolve | maintenance, modernization | How do we change the platform without changing the business? | modernprint (Java/Kotlin only for now) | `modernization/` drafts, patches, slice branches |
 
 ### Phase 1: Assess
 
@@ -112,6 +112,10 @@ Prerequisites: common only; a CI system for the gate.
 
 ### Phase 5: Evolve (Java/Kotlin modernization)
 
+> [!NOTE]
+> modernprint supports **Java and Kotlin (JVM) repositories only** for now. Support for other languages (for example .NET, Python, JavaScript/TypeScript) is planned and will be added later.
+
+
 Prerequisites: see the modernprint row above. Run Phase 0 first; it tells you exactly what is missing.
 
 ```text
@@ -139,5 +143,6 @@ approving Phase 1. Phase 3 runs only on a slice you approved by ID.
 | Existing repo, agents keep misreading rules | Phase 1, then Phase 2 for the rule that is misread most (one requirement, one contract, one example) |
 | Existing repo with good docs | Phase 1, then Phase 3, then Phase 4 in CI |
 | Legacy Java/Kotlin service to upgrade | Phase 1 (blueprint), then Phase 5 |
+| Legacy service in another language | Phases 1–4 work today; modernprint does not support it yet |
 
 Start with one service and one rule that keeps getting misread.
