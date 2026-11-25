@@ -19,6 +19,7 @@ labels, links to contracts instead of copied values, about 200 lines per file.
 | `--phase` | `0` doctor, `1` discovery, `2` dry-run, `3` migrate | `1` (runs Phase 0 checks first) |
 | `--goal` | `auto` or a comma list of `jdk, boot3, deps, kotlin-convert, kotlin-upgrade, framework-swap, decompose, cloud-native` | `auto` |
 | `--module` | a sub-path, for multi-module repos | repo root |
+| `--slice` | an approved slice ID from `08-migration-plan.md` (Phase 3 only) | none; Phase 3 refuses without it |
 | `--target-java` | 17, 21, … | 21 |
 | `--out` | output folder | `modernization/` |
 
