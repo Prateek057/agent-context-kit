@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """modernprint tests: python3 modernprint/tests/run_tests.py (standard library only)."""
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -43,6 +45,44 @@ check({k for k, v in g.items() if v["applies"] == "yes"} == {"deps", "kotlin-upg
 empty = inventory.build(FIX)  # parent dir: still runs, no crash
 check(isinstance(empty["goals"], dict), "fixtures root: runs without error")
 
+# 0.2.0 code signals: package cycles, debt signals, largest files, hotspots
+cyc = inventory.build(FIX / "cycle-maven")["sources"]
+check(cyc["package_count"] == 5 and cyc["package_cycles"] == [["com.acme.billing", "com.acme.customer", "com.acme.invoice"]],
+      f"cycle: one package cycle of 3, report/notify outside it {cyc['package_cycles']}")
+check(inventory.package_cycles({"a": {"b"}, "b": {"a"}, "c": {"c"}, "d": {"e"}, "e": {"f"}, "f": {"d"}}) == [["d", "e", "f"], ["a", "b"]],
+      "tarjan: cycles of size > 1, largest first, self-loops ignored")
+d = cyc["debt_signals"]
+want = {"todo": 1, "fixme": 1, "hack": 1, "deprecated": 1, "suppress_warnings": 1, "system_out": 1, "print_stack_trace": 1,
+        "field_injection": 3, "field_injection_files": 2, "constructor_injection_files": 2}
+check(d == want, f"cycle: debt signals {d}")
+check(cyc["largest_files"][0] == {"file": "src/main/java/com/acme/billing/BillingService.java", "lines": 26}
+      and len(cyc["largest_files"]) == 6, "cycle: largest main files by lines")
+with tempfile.TemporaryDirectory() as tmp:
+    work = Path(tmp) / "repo"
+    shutil.copytree(FIX / "cycle-maven", work)
+    nogit_src = inventory.build(work)["sources"]
+    nogit = nogit_src["hotspots"]
+    git = lambda *a: subprocess.run(["git", "-C", str(work), "-c", "user.email=t@t", "-c", "user.name=t", *a],
+                                    capture_output=True, text=True)
+    git("init", "-q"); git("add", "-A"); git("commit", "-qm", "init")
+    hot_file = work / "src/main/java/com/acme/invoice/Invoice.java"
+    for i in range(3):
+        hot_file.write_text(hot_file.read_text() + f"// change {i}\n")
+        git("commit", "-qam", f"change {i}")
+    (work / "pom.xml").write_text((work / "pom.xml").read_text() + "\n")
+    git("commit", "-qam", "build only")
+    with_git = inventory.build(work)["sources"]
+    hot = with_git["hotspots"]
+    check(nogit == [] and nogit_src["git_history"] is None, "hotspots: empty list outside a git repo")
+    check(with_git["git_history"] == {"commits_12m": 5, "shallow": False}, f"git history summary {with_git['git_history']}")
+    check(hot and hot[0] == {"file": "src/main/java/com/acme/invoice/Invoice.java", "commits": 4, "lines": 11}
+          and len(hot) == 6 and all(h["file"].startswith("src/main/") for h in hot),
+          f"hotspots: commits per main source file, joined with lines {hot[:2]}")
+cmd = subprocess.run([sys.executable, str(SCRIPTS / "inventory.py"), "--root", str(FIX / "cycle-maven"), "--format", "md"],
+                     capture_output=True, text=True)
+check("## Code signals" in cmd.stdout and "com.acme.billing, com.acme.customer, com.acme.invoice" in cmd.stdout,
+      "inventory --format md: code signals section with cycles")
+
 md = subprocess.run([sys.executable, str(SCRIPTS / "inventory.py"), "--root", str(FIX / "legacy-maven"), "--format", "md"],
                     capture_output=True, text=True)
 check(md.returncode == 0 and md.stdout.startswith("<!-- generated-by: modernprint-inventory") and "| boot3 | yes |" in md.stdout,
@@ -69,9 +109,21 @@ check(len(linked) == 7 and all((refs / p).exists() for p in linked), "SKILL.md l
 tmpl = {p.name for p in (refs / "templates").rglob("*") if p.is_file()}
 need = {"README.md", "01-capabilities.md", "02-requirements.md", "03-architecture-current.md", "04-architecture-target.md",
         "05-contracts-capture.md", "06-test-baseline.md", "07-risks.md", "08-migration-plan.md", "09-open-questions.md",
-        "rules.yaml", "ADR-000-template.md"}
+        "rules.yaml", "ADR-000-template.md", "10-tech-debt.md", "11-priorities.md", "12-learnings.md", "review-session.md"}
 check(need <= tmpl, f"templates present (missing: {sorted(need - tmpl) or 'none'})")
 check(len(skill.splitlines()) <= 250, f"SKILL.md length {len(skill.splitlines())} <= 250")
+for name in ("10-tech-debt.md", "11-priorities.md", "12-learnings.md", "review-session.md"):
+    t = (refs / "templates" / name).read_text() if (refs / "templates" / name).exists() else ""
+    check(t.startswith("<!-- generated-by: modernprint <version>") and name in skill,
+          f"template {name}: provenance line, listed in SKILL.md")
+debt = (refs / "templates/10-tech-debt.md").read_text() if (refs / "templates/10-tech-debt.md").exists() else ""
+check(all(k in debt for k in ("TD-001", "Architecture", "Code", "Dependencies", "Tests", "Build", "Effort")), "10-tech-debt: categories and item fields")
+prio = (refs / "templates/11-priorities.md").read_text() if (refs / "templates/11-priorities.md").exists() else ""
+check("heuristic" in prio and "Pilot candidates" in prio, "11-priorities: heuristic formula and pilot candidates")
+learn = (refs / "templates/12-learnings.md").read_text() if (refs / "templates/12-learnings.md").exists() else ""
+check("self-reported" in learn and "no client code" in learn, "12-learnings: self-reported, shareable")
+phase1 = (refs / "phase1-discovery.md").read_text()
+check(all(k in phase1 for k in ("## Technical debt", "## Priorities", "## Large repositories", "--module")), "phase1-discovery: debt, priorities, large repos")
 
 print("ALL PASSED" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

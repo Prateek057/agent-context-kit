@@ -135,6 +135,11 @@ python3 modernprint/skills/modernprint/scripts/doctor.py --root <repo> --target-
 Review `02-requirements.md`, `contracts/rules.yaml`, `08-migration-plan.md` and `09-open-questions.md` before
 approving Phase 1. Phase 3 runs only on a slice you approved by ID.
 
+Phase 1 also writes `10-tech-debt.md`, `11-priorities.md` (pilot candidates), a `review-session.md` agenda and a
+`12-learnings.md` log. On a large repository, run Phase 1 per module with `--module`. If you use Antigravity, read
+[docs/antigravity-playbook.md](docs/antigravity-playbook.md) first: modes, subagents per module, headless runs
+and the confidentiality checklist.
+
 ## 3. Which path for which repo
 
 | Situation | Start with |

@@ -3,6 +3,7 @@
 
 Usage: python3 inventory.py --root . [--format json|md] [--out modernization/inventory.json]
 Standard library only. Never writes outside --out. Exit code 0 even when nothing is found.
+One pass over the files and one `git log` call (hotspots), so it stays usable on large repositories.
 """
 import argparse
 import json
@@ -13,7 +14,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SKIP_DIRS = {".git", "target", "build", "out", "bin", "node_modules", ".gradle", ".idea", ".mvn", ".contextprint",
              "modernization", ".agents", ".claude", ".gemini", ".specify"}
 MAX_BYTES = 200_000
@@ -62,6 +63,20 @@ NOTABLE_DEPS = {
     "struts2-core": "struts2", "struts": "struts1", "javaee-api": "javaee-api", "jakarta.jakartaee-api": "jakartaee-api",
     "spring-boot-starter-web": "spring-web", "spring-boot-starter-webflux": "webflux", "micrometer-registry-prometheus": "prometheus", "spring-webmvc": "spring-webmvc",
 }
+# Technical-debt signals in main code. Counts are occurrences unless the name ends in _files.
+IMPORT_RE = re.compile(r"(?m)^\s*import\s+(?:static\s+)?([\w.]+?)(?:\.\*)?\s*;?\s*(?:as\s+\w+\s*)?$")
+DEBT_MARKER_RE = re.compile(r"(?://|/\*|^\s*\*).*?\b(TODO|FIXME|HACK)\b", re.M)
+DEBT_COUNTS = {
+    "deprecated": re.compile(r"@Deprecated\b"), "suppress_warnings": re.compile(r"@SuppressWarnings\b"),
+    "system_out": re.compile(r"\bSystem\.(?:out|err)\.print"), "print_stack_trace": re.compile(r"\.printStackTrace\(\s*\)"),
+}
+FIELD_INJECTION_RE = re.compile(
+    r"@Autowired(?:\s*\([^)]*\))?\s+(?:@[\w.:]+(?:\s*\([^)]*\))?\s+)*"
+    r"(?:(?:(?:private|protected|public|internal|static|final|transient|volatile)\s+)*lateinit\s+var\b"
+    r"|(?:(?:private|protected|public|static|final|transient|volatile)\s+)*[\w.$]+(?:\s*<[^;(){}]*>)?(?:\s*\[\])*\s+\w+\s*[;=])")
+STEREOTYPE_RE = re.compile(r"@(Service|Component|Repository|Controller|RestController|Configuration)\b")
+LOMBOK_CTOR_RE = re.compile(r"@(RequiredArgsConstructor|AllArgsConstructor)\b")
+HOTSPOT_TOP, LARGEST_TOP, CYCLES_CAP = 20, 15, 20
 
 
 def read(p):
@@ -115,6 +130,87 @@ def git_commit(root):
         return "none"
 
 
+def git_churn(root):
+    """Commits per file (paths relative to root) over the last 12 months, in one `git log` call.
+
+    Returns (Counter, history) where history = {"commits_12m": n, "shallow": bool}, or ({}, None) without git.
+    """
+    try:
+        r = subprocess.run(["git", "-C", str(root), "log", "--since=12.months", "--no-merges", "--name-only",
+                            "--relative", "--format=tformat:@@commit"], capture_output=True, text=True, timeout=120)
+        sh = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-shallow-repository"],
+                            capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return {}, None
+    if r.returncode != 0:
+        return {}, None
+    names = [line.strip() for line in r.stdout.splitlines() if line.strip()]
+    commits = sum(1 for n in names if n == "@@commit")
+    return Counter(n for n in names if n != "@@commit"), {"commits_12m": commits, "shallow": sh.stdout.strip() == "true"}
+
+
+def package_cycles(graph):
+    """Strongly connected components with more than one package (Tarjan, iterative). graph: {pkg: set(pkg)}."""
+    index, low, on_stack, stack, sccs, counter = {}, {}, set(), [], [], [0]
+    for start in sorted(graph):
+        if start in index:
+            continue
+        work = [(start, iter(sorted(graph.get(start, ()))))]
+        index[start] = low[start] = counter[0]
+        counter[0] += 1
+        stack.append(start)
+        on_stack.add(start)
+        while work:
+            node, it = work[-1]
+            advanced = False
+            for nxt in it:
+                if nxt not in index:
+                    index[nxt] = low[nxt] = counter[0]
+                    counter[0] += 1
+                    stack.append(nxt)
+                    on_stack.add(nxt)
+                    work.append((nxt, iter(sorted(graph.get(nxt, ())))))
+                    advanced = True
+                    break
+                if nxt in on_stack:
+                    low[node] = min(low[node], index[nxt])
+            if advanced:
+                continue
+            work.pop()
+            if work:
+                low[work[-1][0]] = min(low[work[-1][0]], low[node])
+            if low[node] == index[node]:
+                comp = []
+                while True:
+                    w = stack.pop()
+                    on_stack.discard(w)
+                    comp.append(w)
+                    if w == node:
+                        break
+                if len(comp) > 1:
+                    sccs.append(sorted(comp))
+    return sorted(sccs, key=lambda c: (-len(c), c))
+
+
+def resolve_package(name, own):
+    """Longest prefix of an imported name that is one of the repo's own packages, or None."""
+    parts = name.split(".")
+    for i in range(len(parts), 0, -1):
+        cand = ".".join(parts[:i])
+        if cand in own:
+            return cand
+    return None
+
+
+def constructor_injected(text, stem):
+    """A Spring stereotype class that gets its dependencies through a constructor (Java, Kotlin or Lombok)."""
+    if LOMBOK_CTOR_RE.search(text) or re.search(r"@Autowired\s+(?:public\s+|protected\s+)?" + re.escape(stem) + r"\s*\(", text):
+        return True
+    if re.search(r"(?m)^\s*(?:public\s+|protected\s+)?" + re.escape(stem) + r"\s*\(\s*(?:final\s+)?[\w.$<>]+\s+\w+", text):
+        return True
+    return bool(re.search(r"\bclass\s+" + re.escape(stem) + r"\s*(?:@\w+\s*)?(?:constructor\s*)?\(\s*(?:private\s+|internal\s+)?(?:val|var)?\s*\w+\s*:", text))
+
+
 def parse_build(root, files):
     poms = [f for f in files if f.name == "pom.xml"]
     gradles = [f for f in files if f.name in ("build.gradle", "build.gradle.kts")]
@@ -154,22 +250,41 @@ def parse_build(root, files):
 
 def scan_sources(root, files):
     s = {"main": Counter(), "test": Counter(), "javax": Counter(), "jakarta": 0, "annotations": Counter(),
-         "tests": Counter(), "routes": [], "entities": [], "packages": Counter()}
+         "tests": Counter(), "routes": [], "entities": [], "packages": Counter(), "lines": {}, "imports": {},
+         "debt": Counter()}
     for f in files:
         if f.suffix not in SRC_EXT or f.name.endswith(".gradle.kts") or f.name.endswith(".gradle"):
             continue
-        rel = str(f.relative_to(root))
+        rel = f.relative_to(root).as_posix()
         kind = "test" if re.search(r"(^|/)src/(test|it|integrationTest)[^/]*/", rel) or "/test/" in rel else "main"
         s[kind][f.suffix.lstrip(".")] += 1
-        text = read(f)
         if kind == "test":
+            text = read(f)
             for name, pat in TEST_SIGNALS.items():
                 if re.search(pat, text):
                     s["tests"][name] += 1
             continue
+        try:
+            data = f.read_bytes()
+        except OSError:
+            data = b""
+        s["lines"][rel] = data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0)
+        text = data[:MAX_BYTES].decode("utf-8", "replace")
         pkg = re.search(r"(?m)^\s*package\s+([\w.]+)", text)
         if pkg:
             s["packages"][pkg.group(1)] += 1
+            s["imports"].setdefault(pkg.group(1), set()).update(IMPORT_RE.findall(text))
+        d = s["debt"]
+        for marker in DEBT_MARKER_RE.findall(text):
+            d[marker.lower()] += 1
+        for name, pat in DEBT_COUNTS.items():
+            d[name] += len(pat.findall(text))
+        fi = len(FIELD_INJECTION_RE.findall(text))
+        if fi:
+            d["field_injection"] += fi
+            d["field_injection_files"] += 1
+        if STEREOTYPE_RE.search(text) and constructor_injected(text, f.stem):
+            d["constructor_injection_files"] += 1
         for imp in re.findall(r"(?m)^\s*import\s+(?:static\s+)?(javax\.[\w.]+)", text):
             if not imp.startswith(JAVAX_JDK):
                 area = next((a for a, p in JAVAX_AREAS.items() if imp.startswith(p + ".") or imp == p), "other")
@@ -252,6 +367,27 @@ def detect_goals(b, s, c):
     return g
 
 
+def code_signals(root, s):
+    """Hotspots (git churn x size), largest files, internal package graph and cycles, debt signals."""
+    lines = s["lines"]
+    churn, history = git_churn(root)
+    hot = [{"file": f, "commits": n, "lines": lines[f]} for f, n in churn.items() if f in lines]
+    hot.sort(key=lambda h: (-h["commits"], -h["lines"], h["file"]))
+    largest = [{"file": f, "lines": n} for f, n in sorted(lines.items(), key=lambda kv: (-kv[1], kv[0]))[:LARGEST_TOP]]
+    own = set(s["packages"])
+    graph = {}
+    for pkg, imports in s["imports"].items():
+        targets = {resolve_package(i, own) for i in imports}
+        graph[pkg] = {t for t in targets if t and t != pkg}
+    cycles = package_cycles(graph)
+    debt = {k: s["debt"].get(k, 0) for k in ("todo", "fixme", "hack", "deprecated", "suppress_warnings", "system_out",
+                                            "print_stack_trace", "field_injection", "field_injection_files",
+                                            "constructor_injection_files")}
+    return {"hotspots": hot[:HOTSPOT_TOP], "git_history": history, "largest_files": largest, "package_count": len(own),
+            "package_edges": sum(len(v) for v in graph.values()), "package_cycles": cycles[:CYCLES_CAP],
+            "package_cycle_count": len(cycles), "debt_signals": debt}
+
+
 def build(root):
     files = list(walk(root))
     b, s, c = parse_build(root, files), scan_sources(root, files), scan_config(root, files)
@@ -262,6 +398,7 @@ def build(root):
                        "routes": s["routes"][:200], "route_count": len(s["routes"]), "entities": s["entities"][:200],
                        "top_packages": s["packages"].most_common(15)},
            "config": c}
+    inv["sources"].update(code_signals(root, s))
     inv["goals"] = detect_goals(b, s, c)
     return inv
 
@@ -280,6 +417,33 @@ def to_md(inv):
              f"| Container / CI | Dockerfile {len(c['dockerfile'])}, k8s {len(c['k8s'])}, CI {len(c['ci'])} |", "", "## Goals", "",
              "| Goal | Applies | Reasons |", "|---|---|---|"]
     lines += [f"| {k} | {v['applies']} | {'; '.join(v['reasons'])} |" for k, v in inv["goals"].items()]
+    d = s.get("debt_signals", {})
+    cyc = s.get("package_cycles", [])
+    lines += ["", "## Code signals", "",
+              "Counts from a text scan of main sources; churn from git (last 12 months). Signals to check, not findings.", "",
+              "| Signal | Value |", "|---|---|",
+              f"| Packages / internal import edges | {s.get('package_count', 0)} / {s.get('package_edges', 0)} |",
+              f"| Package cycles (size > 1) | {s.get('package_cycle_count', 0)} |",
+              f"| TODO / FIXME / HACK | {d.get('todo', 0)} / {d.get('fixme', 0)} / {d.get('hack', 0)} |",
+              f"| @Deprecated / @SuppressWarnings | {d.get('deprecated', 0)} / {d.get('suppress_warnings', 0)} |",
+              f"| System.out/err / printStackTrace | {d.get('system_out', 0)} / {d.get('print_stack_trace', 0)} |",
+              f"| Field injection (fields in files) / constructor-injected classes | {d.get('field_injection', 0)} in "
+              f"{d.get('field_injection_files', 0)} / {d.get('constructor_injection_files', 0)} |"]
+    if cyc:
+        lines += ["", "Package cycles (each line is a group of packages that import each other, largest first):", ""]
+        lines += [f"- {', '.join(c_)}" for c_ in cyc[:5]]
+    gh = s.get("git_history")
+    if not gh:
+        lines += ["", "Hotspots: not available (not a git repository)."]
+    elif gh["shallow"] or gh["commits_12m"] < 10:
+        lines += ["", f"Hotspots: {gh['commits_12m']} commits in the last 12 months"
+                      f"{', shallow clone' if gh['shallow'] else ''}; too little history to rank change frequency."]
+    if s.get("hotspots"):
+        lines += ["", "Hotspots (commits in 12 months, lines):", ""]
+        lines += [f"- `{h['file']}`: {h['commits']} commits, {h['lines']} lines" for h in s["hotspots"][:10]]
+    if s.get("largest_files"):
+        lines += ["", "Largest main files:", ""]
+        lines += [f"- `{x['file']}`: {x['lines']} lines" for x in s["largest_files"][:10]]
     return "\n".join(lines) + "\n"
 
 

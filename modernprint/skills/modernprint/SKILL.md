@@ -78,19 +78,29 @@ Read [references/phase1-discovery.md](references/phase1-discovery.md) before sta
    snapshot-style for endpoints and batch outputs), and a PIT baseline on the packages that each slice touches.
 8. **Risks, migration plan, open questions.** Slices are small and independently shippable. Each slice lists
    goal, scope, recipe IDs from [references/goals.md](references/goals.md), gates, rollback.
-9. **Route.** If `AGENTS.md` exists, add one line under `## Conventions` pointing to `<out>/README.md`. Never
-   create `AGENTS.md`.
+9. **Technical debt and priorities.** From the inventory code signals (hotspots, largest files, package cycles,
+   debt signals) and the files behind them, write `10-tech-debt.md` (TD-IDs with evidence, impact, effort). Score
+   slices and TD items in `11-priorities.md` (a heuristic, set with the team) and propose 2–3 pilot candidates.
+10. **Review and learnings.** Generate `review-session.md` (60–90 min agenda from 09, 07, 10). Start
+    `12-learnings.md` for the engagement log: self-reported, no client code, shareable after review.
+11. **Route.** If `AGENTS.md` exists, add one line under `## Conventions` pointing to `<out>/README.md`. Never
+    create `AGENTS.md`.
+
+Large repositories: run Phase 1 per module with `--module`, one subagent per module where the host supports it,
+then merge into one index. See "Large repositories" in the discovery reference.
 
 Templates for every document: [references/templates/](references/templates/). The output set:
 
 ```
 <out>/README.md  00-inventory.md  01-capabilities.md  02-requirements.md  03-architecture-current.md
 <out>/04-architecture-target.md  05-contracts-capture.md  06-test-baseline.md  07-risks.md
-<out>/08-migration-plan.md  09-open-questions.md  adr/ADR-NNN-*.md  contracts/rules.yaml  inventory.json
+<out>/08-migration-plan.md  09-open-questions.md  10-tech-debt.md  11-priorities.md  12-learnings.md
+<out>/review-session.md  adr/ADR-NNN-*.md  contracts/rules.yaml  inventory.json
 ```
 
-Then ask the user to review `02-requirements.md`, `contracts/rules.yaml`, `08-migration-plan.md` and
-`09-open-questions.md`. Phase 1 is approved when the user says so; record it in `<out>/README.md`.
+Then ask the user to review `02-requirements.md`, `contracts/rules.yaml`, `08-migration-plan.md`,
+`10-tech-debt.md`, `11-priorities.md` and `09-open-questions.md` (the review session covers them). Phase 1 is
+approved when the user says so; record it in `<out>/README.md`.
 
 ## Phase 2: dry run (no code changes)
 
@@ -123,5 +133,5 @@ Spec Kit is optional and installed only on request.
 ## Final message
 
 List the files written, the goals selected, missing tools, the number of REQs (observed vs needs confirmation),
-rules, slices and open questions. Say clearly that every document is a draft for review. Make no claims about
-time or token savings.
+rules, slices, TD items, pilot candidates and open questions. Say clearly that every document is a draft for
+review. Make no claims about time or token savings.

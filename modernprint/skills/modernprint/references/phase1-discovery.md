@@ -85,3 +85,43 @@ rules:
   gates, rollback, and an effort label (`S/M/L`, inferred).
 - Risks: likelihood and impact (low/medium/high), with a mitigation and owner `TBD`.
 - Every `(inferred)` or `(needs confirmation)` item appears in 09 with a concrete question for a human.
+
+## Technical debt (10-tech-debt.md)
+
+- Start from the inventory code signals: `sources.hotspots` (commits in 12 months with lines), `largest_files`,
+  `package_cycles`, and `debt_signals` (TODO/FIXME/HACK, `@Deprecated`, `@SuppressWarnings`, `System.out` and
+  `printStackTrace`, field vs constructor injection). They are pointers to read, not findings on their own.
+- Check `sources.git_history` first. A shallow clone or only a few commits in 12 months means churn cannot rank
+  hotspots; ask for a full clone or rely on size and debt markers, and say so in the document.
+- Read the files behind the top signals before writing an item. A hotspot that is large, often changed and
+  poorly tested is a strong candidate; a large generated file is not.
+- Add Phase 2 evidence when it exists: `jdeps` (JDK internals, module edges), `jdeprscan`, OSV-Scanner,
+  dependency update reports. Without them, write `not checked yet` instead of guessing versions or CVEs.
+- Every item has an ID (`TD-NNN`), evidence with a label, impact, effort `S/M/L (inferred)` and links to REQ,
+  RISK or slice IDs. Describe the code, never who wrote it; do not use git authors.
+
+## Priorities (11-priorities.md)
+
+- Score slices and debt items on business value, risk reduction, effort, dependency/enabler and confidence. The
+  formula orders the discussion; it is a heuristic, not a measurement. The team sets the final scores.
+- Pilot candidates (2–3) are high value, bounded in scope (one module or capability), measurable (gates and
+  success criteria known up front), reversible (cheap rollback) and representative of the rest of the estate.
+- Each pilot candidate lists rationale, scope, success criteria with how they are measured, and rollback.
+
+## Review session (review-session.md) and learnings (12-learnings.md)
+
+- Generate the review agenda from 09, 07 and 10: at most about 10 blocking questions, the top risks and debt
+  items, the priority matrix. Record the answers back into the documents, not only in meeting notes.
+- 12-learnings.md is a log for the client's AI-assisted engineering program, kept apart from the modernization
+  documents: per session the task, agent mode and tool, what helped, what misled, human corrections, time
+  (self-reported), REQs confirmed or corrected. No client code or secrets, so it can be shared after review.
+
+## Large repositories
+
+- Run Phase 1 per module: `--module <path>` (inventory with `--root <module>`), writing to
+  `<out>/modules/<module>/`. Start with the modules that the hotspots, cycles and goals point to.
+- Where the host supports subagents, give each one a module and the same templates, and keep its output to
+  that module's folder. The main session merges: one `<out>/README.md` index, one `02-requirements.md` with
+  unique REQ-IDs per area, one 07/09/10/11 with module tags.
+- Sample, do not read everything. Record observed n/m per module (entry points read of entry points found), and
+  list unread modules or capabilities as "not analysed" in 09.

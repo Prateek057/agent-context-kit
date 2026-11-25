@@ -22,3 +22,7 @@ Goals selected: <list> (consider, not selected: <list>)
 | [05-contracts-capture.md](05-contracts-capture.md) / [06-test-baseline.md](06-test-baseline.md) | what gets frozen before changes |
 | [07-risks.md](07-risks.md) / [08-migration-plan.md](08-migration-plan.md) | slice order and size |
 | [09-open-questions.md](09-open-questions.md) | answer these first |
+| [10-tech-debt.md](10-tech-debt.md) | debt items are true, impact and effort make sense |
+| [11-priorities.md](11-priorities.md) | scores and pilot candidates (set with the team) |
+| [review-session.md](review-session.md) | agenda for the review meeting |
+| [12-learnings.md](12-learnings.md) | engagement learnings; shareable, no client code |

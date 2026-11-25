@@ -145,6 +145,12 @@ Every generated file follows [`_shared/generated-output.md`](./_shared/generated
 The installer creates symlinks, so a `git pull` updates every host. Restart the host app after you install.
 Prerequisites per tool and phase: [GETTING_STARTED.md](GETTING_STARTED.md#0-prerequisites).
 
+### Working with Antigravity
+
+[docs/antigravity-playbook.md](docs/antigravity-playbook.md) has hands-on patterns for using the Antigravity
+IDE, the desktop app and the `agy` CLI with this kit on a large legacy Java codebase: setup, modes, subagents
+per module, headless runs, task patterns, anti-patterns, a confidentiality checklist and the learnings log.
+
 | Host | Location |
 |------|----------|
 | Claude Code | `~/.claude/skills/<skill>`, `~/.claude/agents/<agent>.md` |
@@ -158,6 +164,7 @@ Prerequisites per tool and phase: [GETTING_STARTED.md](GETTING_STARTED.md#0-prer
 _shared/generated-output.md     rules for every generated file (copied into each tool's references/)
 install.sh                      one installer for all tools and hosts
 GETTING_STARTED.md              phases, prerequisites, which path for which repo
+docs/antigravity-playbook.md    working patterns for Antigravity on a large legacy codebase
 <tool>/
 ├── skills/<skill>/SKILL.md     portable skill (frontmatter: name, description only)
 │   ├── references/             detail read per phase

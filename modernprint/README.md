@@ -9,12 +9,23 @@ legacy framework swaps (EJB, Struts, JSF, plain JAX-RS), monolith decomposition 
 
 | Phase | What happens | Changes code? |
 |---|---|---|
-| 0 doctor | `inventory.py` detects versions, frameworks and the goals that apply. `doctor.py` lists the vetted tools those goals need and installs only the ones you approve | no |
-| 1 discovery (default) | Writes draft documents to `modernization/`: capabilities and processes, REQ-IDs with source and test links, `contracts/rules.yaml`, current and target architecture, ADR proposals, contract capture plan, test baseline, risks, a slice plan and open questions | no |
+| 0 doctor | `inventory.py` detects versions, frameworks and the goals that apply, plus code signals: git churn hotspots, largest files, package cycles and debt markers. `doctor.py` lists the vetted tools those goals need and installs only the ones you approve | no |
+| 1 discovery (default) | Writes draft documents to `modernization/`: capabilities and processes, REQ-IDs with source and test links, `contracts/rules.yaml`, current and target architecture, ADR proposals, contract capture plan, test baseline, risks, a slice plan, open questions, technical debt (TD-IDs), priorities with pilot candidates, a review-session agenda and an engagement learnings log | no |
 | 2 dry run | OpenRewrite `dryRun` patches per slice, dependency/CVE/JDK reports, baseline (tests, coverage, PIT, OpenAPI, schema) | no |
 | 3 migrate | Runs one approved slice: characterization tests first, then recipes, then the residue, behind gates (no test edits, coverage and mutation score not lower, contract diff clean, REQ → test traceability) | yes, on a local branch |
 
-Phase 3 is documented and guarded in 0.1.0. It runs only on a slice that you approved by ID.
+Phase 3 is documented and guarded since 0.1.0. It runs only on a slice that you approved by ID.
+
+### New in 0.2.0
+
+- `inventory.json` `sources` gains `hotspots` (commits per main source file in the last 12 months, with lines),
+  `largest_files`, `package_count`, `package_edges`, `package_cycles` (Tarjan SCC over internal imports) and
+  `debt_signals` (TODO/FIXME/HACK, `@Deprecated`, `@SuppressWarnings`, `System.out`/`printStackTrace`, field vs
+  constructor injection). `00-inventory.md` has a short "Code signals" section. One `git log` call; read-only.
+- Phase 1 templates `10-tech-debt.md`, `11-priorities.md` (heuristic scoring, pilot candidates), `12-learnings.md`
+  (self-reported, shareable engagement log) and `review-session.md` (60–90 min agenda).
+- Large repositories: Phase 1 per module with `--module`, subagents per module where the host supports them.
+- Working with Antigravity on a large legacy codebase: [docs/antigravity-playbook.md](../docs/antigravity-playbook.md).
 
 ## Use
 
