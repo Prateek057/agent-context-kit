@@ -1,0 +1,11 @@
+# generated-by: modernprint <version> | commit: <sha> | date: <YYYY-MM-DD> | status: draft, review before relying on it
+# One entry per business rule found in code, tests, config or migrations. Values exactly as the source has them.
+rules:
+  - id: RULE-<AREA>-001
+    req: REQ-<AREA>-001
+    kind: validation        # validation | limit | state-transition | calculation | error-mapping | schedule
+    when: "<condition>"
+    then: "<outcome>"
+    error: "<exception / status / message as today>"
+    source: "<path>#L<line>"
+    evidence: observed      # observed | observed-in-code | inferred | needs-confirmation

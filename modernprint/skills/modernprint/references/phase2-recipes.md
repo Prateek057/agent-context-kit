@@ -1,0 +1,67 @@
+# Phase 2: dry runs and baseline (no source changes)
+
+All output goes to `<out>/patches/` and `<out>/reports/`. If a command would modify files in place, do not run it.
+Run with the JDK the build needs today (the doctor reports it). Commands use the wrapper when it exists.
+
+## OpenRewrite dry run
+
+Maven (no pom change needed):
+
+```bash
+./mvnw -U org.openrewrite.maven:rewrite-maven-plugin:dryRun \
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-spring:RELEASE \
+  -Drewrite.activeRecipes=org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_3 \
+  -Drewrite.exportDatatables=true
+cp target/rewrite/rewrite.patch <out>/patches/<slice>.patch
+```
+
+List the recipes available: `./mvnw org.openrewrite.maven:rewrite-maven-plugin:discover -Drewrite.recipeArtifactCoordinates=<artifact>:RELEASE`.
+
+Gradle (an init script keeps the build files unchanged). Write it to `<out>/reports/rewrite-init.gradle`:
+
+```groovy
+initscript {
+  repositories { maven { url "https://plugins.gradle.org/m2" } }
+  dependencies { classpath("org.openrewrite:plugin:latest.release") }
+}
+rootProject {
+  plugins.apply(org.openrewrite.gradle.RewritePlugin)
+  dependencies { rewrite("org.openrewrite.recipe:rewrite-spring:latest.release") }
+  afterEvaluate { if (repositories.isEmpty()) { repositories { mavenCentral() } } }
+}
+```
+
+```bash
+./gradlew rewriteDryRun --init-script <out>/reports/rewrite-init.gradle -Drewrite.activeRecipe=<recipe-id>
+cp build/reports/rewrite/rewrite.patch <out>/patches/<slice>.patch
+```
+
+For each patch record: files changed, lines added and removed, which recipe made each change (from the data
+tables), and what still does not compile or is not covered (residue). If a dry run fails, record the error in
+`07-risks.md` and continue with the next slice.
+
+## Reports
+
+| Report | Command | Goal |
+|---|---|---|
+| Dependency updates | `./mvnw versions:display-dependency-updates versions:display-plugin-updates` or `./gradlew dependencyUpdates` (needs the plugin; use an init script like above) | deps |
+| Vulnerabilities | `osv-scanner scan source -r .` (or `--lockfile` per file) | deps |
+| Dependency tree | `./mvnw dependency:tree -DoutputFile=<out>/reports/deps.txt` or `./gradlew dependencies > <out>/reports/deps.txt` | deps, boot3 |
+| JDK internals | `jdeps --jdk-internals --multi-release <target> -cp <classpath> <jar or classes>` | jdk |
+| Removed APIs | `jdeprscan --for-removal --release <target> <jar>` | jdk |
+| Package edges | `jdeps -verbose:package -summary <classes>` | decompose, framework-swap |
+
+Save raw output under `<out>/reports/` and summarise the findings in `07-risks.md` and `08-migration-plan.md`.
+
+## Baseline (needed before Phase 3)
+
+Record in `06-test-baseline.md`, with the commit SHA:
+- build result and test counts (passed, failed, skipped). Failing tests before migration are listed, not fixed.
+- line coverage (JaCoCo or Kover), if the build has it; otherwise propose adding it as slice 0.
+- PIT mutation score on the packages each slice touches (`pitest-maven` / `gradle-pitest-plugin`), proposed as a
+  slice 0 change if absent.
+- OpenAPI snapshot (`/v3/api-docs` or `/v2/api-docs`) and schema snapshot (migrations or SchemaSpy), stored under
+  `<out>/reports/baseline/`.
+
+Adding JaCoCo, PIT, ArchUnit or ApprovalTests is a build change. Propose it as slice 0. Apply it only in
+Phase 3, after approval.

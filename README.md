@@ -14,6 +14,7 @@ Skills that help AI coding agents work in a repository. They run on any agent ho
 | [codeprint](./codeprint/) | Samples the code and writes a draft *coding conventions* skill with evidence counts. | `<skills dir>/patterns/`, `use-patterns/` |
 | [testprint](./testprint/) | Samples the tests and writes a draft *testing conventions* skill. It checks traceability to requirement IDs. | `<skills dir>/test-patterns/`, `use-test-patterns/` |
 | [infraprint](./infraprint/) | Samples the infrastructure and deploy code and writes a draft *infra conventions* skill. It never applies changes. | `<skills dir>/infra-patterns/`, `use-infra-patterns/` |
+| [modernprint](./modernprint/) | Java/Kotlin modernization in phases: tool vetting (doctor), discovery drafts that keep business intent (REQ-IDs, rules, slice plan), OpenRewrite dry runs, and a guarded slice migration behind test gates. | `modernization/` (drafts), local branch in Phase 3 |
 
 The skills dir is `.claude/skills/` on Claude Code, `.gemini/skills/` on Gemini CLI and `.agents/skills/` everywhere else.
 
@@ -77,6 +78,7 @@ New tools are picked up automatically when they follow `*/skills/*/SKILL.md`.
 ```bash
 python3 tests/run_tests.py               # toolkit consistency checks
 python3 contextprint/tests/run_tests.py  # contextprint audit tests
+python3 modernprint/tests/run_tests.py   # modernprint inventory and doctor tests
 ```
 
 ## License

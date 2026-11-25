@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ("codeprint", "testprint", "infraprint")
-SHARED_RULES = GENERATORS + ("blueprint",)
+SHARED_RULES = GENERATORS + ("blueprint", "modernprint")
 ok = True
 
 
@@ -109,9 +109,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check(p["tools"]["codeprint"]["changed_since"] == ["src/m0.py"], "blueprint plan: changed code files listed")
     check(any("test-patterns" in w and "not routed" in w for w in p["warnings"]), "blueprint plan: unrouted skill warned")
 
-# 8. contextprint's own suite
-r = subprocess.run([sys.executable, str(ROOT / "contextprint/tests/run_tests.py")], capture_output=True, text=True)
-check(r.returncode == 0, "contextprint/tests/run_tests.py passes")
+# 8. per-tool suites
+for suite in sorted(ROOT.glob("*/tests/run_tests.py")):
+    r = subprocess.run([sys.executable, str(suite)], capture_output=True, text=True)
+    check(r.returncode == 0, f"{suite.relative_to(ROOT)} passes" + ("" if r.returncode == 0 else "\n" + r.stdout[-800:]))
 
 print("\nALL PASSED" if ok else "\nSOME TESTS FAILED")
 sys.exit(0 if ok else 1)
