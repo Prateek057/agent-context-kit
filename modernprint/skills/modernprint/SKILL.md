@@ -101,7 +101,8 @@ committed separately. Then apply the recipes, fix what is left, and run the gate
 without the user.
 
 Gates (every one must pass, otherwise revert the slice and report):
-1. No existing test was edited or deleted, unless an ADR in `<out>/adr/` allows it.
+1. No existing test was edited or deleted, unless an ADR in `<out>/adr/` allows it. Recipe-made import and
+   namespace rewrites (for example `javax` → `jakarta`) are allowed; assertions and test data never change.
 2. The build and all tests pass, including the new characterization tests.
 3. Line coverage did not drop. The PIT mutation score on touched packages did not drop.
 4. The OpenAPI and DB schema diff is empty, or every change is listed in the slice ADR.

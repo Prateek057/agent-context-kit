@@ -28,7 +28,7 @@ Status in this version: documented and guarded. Run it only when the user names 
 
 | # | Gate | How to check |
 |---|---|---|
-| 1 | Existing tests unchanged | `git diff <base>..HEAD --stat -- '*Test*' '*/test/*'` shows only added files, or changes covered by an ADR. Mechanical changes from a test-framework recipe (JUnit 4 → 5) are allowed only in a slice that is just that recipe |
+| 1 | Existing tests unchanged | `git diff <base>..HEAD --stat -- '*Test*' '*/test/*'` shows only added files, or changes covered by an ADR. Mechanical changes made by a recipe are allowed when the recipe's commit contains only them: namespace and import rewrites (`javax` → `jakarta`), and test-framework migration (JUnit 4 → 5) in a slice that is just that recipe. Assertions, test data and test names must not change. Check with `git diff <characterization-commit>..<recipe-commit> -- '*/test/*'`: every changed line must be an import, a package or an annotation that the recipe rewrote |
 | 2 | Build and tests pass | full build, including the characterization tests; the number of passing tests does not go down |
 | 3 | Coverage and mutation | line coverage ≥ baseline; PIT score on touched packages ≥ baseline |
 | 4 | Contracts | OpenAPI and schema snapshots diff clean, or every change is listed in the slice ADR |
