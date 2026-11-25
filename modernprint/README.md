@@ -16,6 +16,30 @@ legacy framework swaps (EJB, Struts, JSF, plain JAX-RS), monolith decomposition 
 
 Phase 3 is documented and guarded since 0.1.0. It runs only on a slice that you approved by ID.
 
+### New in 0.3.0: architecture, big picture first
+
+Phase 1 now draws architecture at the level you ask for. The default is the big picture: system context and
+containers (C4 levels 1–2) as Mermaid diagrams in `03` and `04`, plus "boundaries to keep" (AR-IDs) in plain
+language. Implementation detail appears only on request, and never at class level.
+
+| Flag | Adds | Use it for |
+|---|---|---|
+| *(none)* = `--arch-detail big-picture` | context + container diagrams (current and target), change table, AR-IDs | first architecture talk with sponsors and tech leads |
+| `--arch-detail overview` | modules and layers, package cycles, one sequence diagram of the main process, modules touched per slice | slice planning with the team |
+| `--arch-rules` | `modernization/architecture/ArchitectureRulesTest.java`: ArchUnit draft, current rules frozen, target rules `@ArchIgnore`d until their slice | turning AR-IDs into build-enforced rules in slice 0 |
+
+Sample invocations:
+
+```text
+/modernprint --phase 1                                   # big picture only (default)
+/modernprint --phase 1 --arch-detail overview            # add the implementation overview
+/modernprint --phase 1 --arch-rules                      # big picture + ArchUnit boundary draft
+/modernprint --phase 1 --module billing --arch-detail overview --arch-rules
+```
+
+The ArchUnit draft stays under `modernization/` in Phase 1. Slice 0 copies it into `src/test` and adds the
+dependency, after approval.
+
 ### New in 0.2.0
 
 - `inventory.json` `sources` gains `hotspots` (commits per main source file in the last 12 months, with lines),

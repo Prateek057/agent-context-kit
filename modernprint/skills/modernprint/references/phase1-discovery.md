@@ -65,11 +65,37 @@ rules:
 
 ## Architecture (03 current, 04 target, adr/)
 
-- Current: modules, layers, frameworks with versions, data stores, integrations, deployment. Link to
-  `00-inventory.md` for the numbers.
-- Target: only what the selected goals change. One ADR proposal per decision, for example: Boot 3 and Spring
-  Security 6 approach, EJB transaction mapping, springfox → springdoc, Kotlin interop rules, module boundaries.
-  ADR status is `proposed`.
+**Big picture first.** The default, `--arch-detail big-picture`, covers C4 levels 1–2 only:
+- system context: users, external systems, protocols;
+- containers: deployable units, data stores, queues, with framework versions;
+- known constraints.
+
+No packages, classes or methods. Architecture talks with sponsors and tech leads happen at this level.
+
+- Current (03): a context diagram and a container diagram in Mermaid, each with a table. Every arrow and
+  container cites evidence: build files, `application.*`, deployment descriptors, client classes, `@JmsListener`,
+  `@FeignClient`, JDBC URLs. Link to `00-inventory.md` for numbers.
+- Target (04): the same container diagram with changed and new elements marked; the change table; "Boundaries
+  to keep" (AR-IDs) as plain-language rules. Only what the selected goals change.
+- One ADR proposal per decision, for example: Boot 3 and Spring Security 6 approach, EJB transaction mapping,
+  springfox → springdoc, Kotlin interop rules, module boundaries. ADR status is `proposed`.
+
+**`--arch-detail overview`** (opt-in): adds the "Overview of the implementation" sections:
+- module or package groups with their layer, capability and dependencies;
+- package cycles from `inventory.json`;
+- one sequence diagram for the main process from 01;
+- in 04, the modules and layers each slice touches.
+
+Still no class-level diagrams. Use it when the team needs to plan slices, not for the first architecture talk.
+Without the flag, delete those sections from the templates.
+
+**`--arch-rules`** (opt-in): also write `<out>/architecture/ArchitectureRulesTest.java` from the template, with
+the base package, layer packages and AR-IDs from 04 filled in. Rules stay at module and layer level:
+- current rules use `freeze(...)`, so today's violations are recorded and only new ones fail;
+- target rules carry `@ArchIgnore` and name the slice that enables them.
+
+Phase 1 never copies the file into `src/test`, and never adds the ArchUnit dependency. Both happen in slice 0
+(see phase2-recipes). If `inventory.json` shows JUnit 4, say `archunit-junit4` in the header comment.
 
 ## Contracts capture (05) and test baseline (06)
 

@@ -125,5 +125,24 @@ check("self-reported" in learn and "no client code" in learn, "12-learnings: sel
 phase1 = (refs / "phase1-discovery.md").read_text()
 check(all(k in phase1 for k in ("## Technical debt", "## Priorities", "## Large repositories", "--module")), "phase1-discovery: debt, priorities, large repos")
 
+# 0.3.0: big-picture architecture by default, opt-in overview and ArchUnit drafts
+cur = (refs / "templates/03-architecture-current.md").read_text()
+tgt = (refs / "templates/04-architecture-target.md").read_text()
+check(all(k in cur for k in ("## System context", "## Containers", "```mermaid", "arch-detail: overview")),
+      "03 template: context + container diagrams, overview section gated")
+check(cur.index("## Containers") < cur.index("arch-detail: overview)"), "03 template: big picture comes before overview")
+check(all(k in tgt for k in ("## Containers: target", "```mermaid", "## Boundaries to keep", "AR-01", "--arch-rules")),
+      "04 template: target diagram and boundary rules")
+for t, n in ((cur, "03"), (tgt, "04")):
+    top = t.split("<!-- Section below: only with --arch-detail overview")[0]
+    check(not any(k in top for k in ("classDiagram", "sequenceDiagram")), f"{n} template: big-picture part has no class or flow detail")
+arch = refs / "templates/architecture/ArchitectureRulesTest.java"
+au = arch.read_text() if arch.exists() else ""
+check(au.startswith("// generated-by: modernprint <version>") and all(k in au for k in ("freeze(", "@ArchIgnore", "@AnalyzeClasses", "AR-0")),
+      "ArchUnit template: provenance, frozen current rules, ignored target rule")
+check(all(k in skill for k in ("--arch-detail", "big-picture", "--arch-rules")), "SKILL.md: arch flags documented")
+check(all(k in phase1 for k in ("--arch-detail overview", "--arch-rules", "freeze(")), "phase1-discovery: arch levels and rules")
+check("--arch-rules" in (refs / "phase2-recipes.md").read_text(), "phase2-recipes: slice 0 applies ArchUnit draft")
+
 print("ALL PASSED" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

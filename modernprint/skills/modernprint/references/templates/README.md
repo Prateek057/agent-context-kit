@@ -17,7 +17,8 @@ Goals selected: <list> (consider, not selected: <list>)
 | [01-capabilities.md](01-capabilities.md) | business capabilities and processes are complete |
 | [02-requirements.md](02-requirements.md) | every REQ is true; confirm `(needs confirmation)` items |
 | [contracts/rules.yaml](contracts/rules.yaml) | values match the business |
-| [03-architecture-current.md](03-architecture-current.md) / [04-architecture-target.md](04-architecture-target.md) | target fits the goals |
+| [03-architecture-current.md](03-architecture-current.md) / [04-architecture-target.md](04-architecture-target.md) | context and container diagrams are right; target fits the goals; boundaries to keep (AR-IDs) |
+| [architecture/ArchitectureRulesTest.java](architecture/ArchitectureRulesTest.java) (only with `--arch-rules`) | packages and AR rules match 04; applied in slice 0 |
 | [adr/](adr/) | decisions to accept or reject |
 | [05-contracts-capture.md](05-contracts-capture.md) / [06-test-baseline.md](06-test-baseline.md) | what gets frozen before changes |
 | [07-risks.md](07-risks.md) / [08-migration-plan.md](08-migration-plan.md) | slice order and size |

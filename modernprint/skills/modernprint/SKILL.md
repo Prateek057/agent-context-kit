@@ -27,6 +27,8 @@ that modernprint does not support this stack yet, and suggest blueprint/contextp
 | `--module` | a sub-path, for multi-module repos | repo root |
 | `--slice` | an approved slice ID from `08-migration-plan.md` (Phase 3 only) | none; Phase 3 refuses without it |
 | `--target-java` | 17, 21, … | 21 |
+| `--arch-detail` | `big-picture` (system context + containers) or `overview` (adds modules, layers, one main flow; no classes) | `big-picture` |
+| `--arch-rules` | flag: also draft ArchUnit boundary rules in `<out>/architecture/` | off |
 | `--out` | output folder | `modernization/` |
 
 `auto` selects goals the inventory marks `yes`. Goals marked `consider` are listed for the user; they never run
@@ -70,8 +72,10 @@ Read [references/phase1-discovery.md](references/phase1-discovery.md) before sta
 4. **Business rules.** Put validations, limits, state transitions, calculations and error mappings into
    `<out>/contracts/rules.yaml`, with a link to the REQ and the source line. Copy the value as the code has it;
    do not round or paraphrase.
-5. **Architecture.** Write current and target architecture for the selected goals, and one ADR proposal per
-   real decision (`<out>/adr/`).
+5. **Architecture.** Big picture first, at the level `--arch-detail` sets (default: system context and
+   containers as Mermaid diagrams, no classes). Write current and target architecture for the selected goals,
+   with the "boundaries to keep" (AR-IDs), and one ADR proposal per real decision (`<out>/adr/`). With
+   `--arch-rules`, also draft `<out>/architecture/ArchitectureRulesTest.java` from the template.
 6. **Contracts capture plan.** How to freeze external behaviour before migrating: OpenAPI from the running app
    (springdoc or springfox), DB schema from migrations (Flyway/Liquibase) or SchemaSpy, message schemas.
 7. **Test baseline.** Coverage per REQ, gaps, the characterization tests to add first (ApprovalTests or
@@ -96,6 +100,7 @@ Templates for every document: [references/templates/](references/templates/). Th
 <out>/04-architecture-target.md  05-contracts-capture.md  06-test-baseline.md  07-risks.md
 <out>/08-migration-plan.md  09-open-questions.md  10-tech-debt.md  11-priorities.md  12-learnings.md
 <out>/review-session.md  adr/ADR-NNN-*.md  contracts/rules.yaml  inventory.json
+<out>/architecture/ArchitectureRulesTest.java   (only with --arch-rules)
 ```
 
 Then ask the user to review `02-requirements.md`, `contracts/rules.yaml`, `08-migration-plan.md`,

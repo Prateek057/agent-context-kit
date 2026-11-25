@@ -1,5 +1,5 @@
 {
   "name": "modernprint",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Plans and drives Java/Kotlin modernization (JDK, Spring Boot 3/jakarta, dependencies/CVEs, Kotlin, framework swap, decomposition, cloud-native) without losing business intent: tool vetting, discovery drafts, OpenRewrite dry runs, gated slice migration."
 }
