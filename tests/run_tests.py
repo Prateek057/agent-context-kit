@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ("codeprint", "testprint", "infraprint")
 SHARED_RULES = GENERATORS + ("blueprint", "modernprint")
+GRAPH_INPUT = ("codeprint", "modernprint", "contextprint")  # tools that read an optional graphify graph
 ok = True
 
 
@@ -28,6 +29,10 @@ shared = (ROOT / "_shared/generated-output.md").read_text()
 for tool in SHARED_RULES:
     copies = list((ROOT / tool / "skills").glob("*/references/generated-output.md"))
     check(copies and all(c.read_text() == shared for c in copies), f"{tool}: references/generated-output.md matches _shared")
+graph_rules = (ROOT / "_shared/graph-input.md").read_text()
+for tool in GRAPH_INPUT:
+    copies = list((ROOT / tool / "skills").glob("*/references/graph-input.md"))
+    check(copies and all(c.read_text() == graph_rules for c in copies), f"{tool}: references/graph-input.md matches _shared")
 
 # 2. portable frontmatter: name + description only, name matches the folder
 for p in skills:

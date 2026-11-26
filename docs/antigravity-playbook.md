@@ -91,6 +91,15 @@ same correctness.
   constraints.
 - **Resume deliberately.** `agy --continue` resumes the latest conversation and `agy --conversation <id>` a
   specific one. Prefer a fresh session over resuming a long one that drifted.
+- **Graph for what is, kit for what should be (optional).** If the team builds a
+  [graphify](https://github.com/safishamsi/graphify) graph (`graphify update .`, code-only, no LLM), ask it
+  structure and impact questions (`graphify affected <class>`, `graphify path <a> <b>`, `graphify explain <class>`)
+  instead of reading many files, then read only the cited `file:line`. The graph can be stale; the kit's documents
+  decide. Route to it with one line in `AGENTS.md`, or use the always-on rule from
+  `graphify install --platform antigravity` (`.agents/rules/graphify.md`, about 250 tokens every session), not both.
+  Our pilot (petclinic, n=1, bytes into context, quality not scored): `graphify affected Vet` 2.6 KB vs grep plus
+  reading 21 KB vs all sources 85 KB. That is not a savings claim; measure on your repo. Rules:
+  [`_shared/graph-input.md`](../_shared/graph-input.md).
 
 ## 6. Headless runs (`agy -p`)
 

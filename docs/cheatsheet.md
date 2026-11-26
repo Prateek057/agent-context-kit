@@ -23,6 +23,7 @@ tools write is a **draft with evidence labels**. People decide.
 | Legacy Java/Kotlin: understand, assess, plan | modernprint | `/modernprint --phase 1` | REQs, rules.yaml, architecture, ADRs, tech debt, priorities, slices, open questions |
 | See what recipes would change (no code change) | modernprint | `/modernprint --phase 2` | patches per slice, CVE/JDK reports, test and coverage baseline |
 | Migrate one approved slice | modernprint | `/plan` then `/modernprint --phase 3 --slice S1` | branch with characterization tests, recipe changes, gate results |
+| A graphify graph exists (optional) | modernprint, codeprint, contextprint | auto-detected from `./graphify-out`, or `--graph <dir>` | package deps, cycles, hubs, slice impact as evidence (what is, may be stale); audit reports freshness |
 
 modernprint is Java/Kotlin only for now.
 
@@ -36,6 +37,7 @@ modernprint is Java/Kotlin only for now.
 | `--arch-detail overview` | add modules, layers, one main flow (still no classes) |
 | `--arch-rules` | draft ArchUnit boundary rules (frozen today, target rules off until their slice) |
 | `--target-java 21` | target JDK |
+| `--graph <dir>` / `--graph none` | use or ignore an optional graphify graph (default: `./graphify-out` if present) |
 
 ## 4. Engagement flow (who, what, which tool)
 

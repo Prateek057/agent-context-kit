@@ -163,6 +163,7 @@ per module, headless runs, task patterns, anti-patterns, a confidentiality check
 
 ```
 _shared/generated-output.md     rules for every generated file (copied into each tool's references/)
+_shared/graph-input.md          optional graphify knowledge graph as evidence (codeprint, modernprint, contextprint)
 install.sh                      one installer for all tools and hosts
 GETTING_STARTED.md              phases, prerequisites, which path for which repo
 docs/antigravity-playbook.md    working patterns for Antigravity on a large legacy codebase
