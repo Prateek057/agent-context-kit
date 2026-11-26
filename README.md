@@ -14,10 +14,8 @@ prerequisites per tool.
 Agents draft code quickly. Delivery stays hard, because agents work from whatever context they are given, and
 that context is usually one of three things:
 - one large design document or wiki page that every session re-reads, where nobody knows which part is current;
-- business rules in prose, which agents sometimes rewrite without noticing. In our replication study, 2 of 5
-  prose specs changed a lockout rule, and the code and the generated tests followed the misread;
-- generated instruction files that summarise the repo. Published work found they can raise cost by about 20%
-  and lower task success, and our own benchmark found generated convention skills did not beat no skill at all.
+- business rules in prose, which agents sometimes rewrite without noticing. 
+- generated instruction files that summarise the repo. 
 
 The research behind this kit (a white paper with pre-registered experiments) came to one thesis:
 
