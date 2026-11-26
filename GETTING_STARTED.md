@@ -1,5 +1,7 @@
 # Getting started
 
+> One-page version: [docs/cheatsheet.md](docs/cheatsheet.md).
+
 This guide is ordered by phase. Start at the phase that matches your repository, check its prerequisites, and
 run its steps. You do not need every tool. Why the kit is built this way is explained in the [README](README.md#why).
 

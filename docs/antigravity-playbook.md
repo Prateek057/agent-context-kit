@@ -41,6 +41,12 @@ and refine the plan before execution.
 | `accept-edits` | file edits are approved automatically; other tools still follow your permission settings | executing a plan you already reviewed, on a branch, for example writing the `modernization/` drafts or characterization tests for one slice |
 | `auto` | the agent proceeds with less confirmation; check the CLI reference for exactly what it approves in your version | short, well-bounded tasks on a scratch clone; not for first contact with a client codebase |
 
+Slash commands for the same purpose:
+- `/grill-me <task>`: the agent interviews you one design question at a time. Use it before Phase 1, with the
+  tech lead in the room, to settle goals, scope, modules and what must not change.
+- `/plan <task>`: the agent writes a plan to review before any edit. Use it before every Phase 3 slice.
+  `/plan /grill-me <task>` interviews first, then drafts the plan.
+
 Rule of thumb: start in `plan`, read the plan, then switch. Never use a mode with more autonomy than the review
 you are willing to do afterwards.
 
@@ -68,12 +74,21 @@ On a large repository, run Phase 1 per module (`/modernprint --module <path>`):
 
 ## 5. Keep context small
 
+**Why `AGENTS.md` stays small here.** Antigravity loads a standalone `AGENTS.md` on every turn. The kit keeps it
+as a router: build and test commands, the few rules that must always apply, and one line per artifact pointing to
+stage documents and skills that load on demand. This is the same layering Antigravity recommends (workspace rules,
+skills, turn prompt), applied strictly. In our measurement, routing used 25% fewer input tokens per session at the
+same correctness.
+
 - **Route, do not dump.** Point the agent at files (`@` mentions in the app, paths in the prompt, routes in
   `AGENTS.md`) instead of pasting large excerpts or whole design documents.
 - **One task per session.** Start a fresh conversation per task (one module, one capability, one slice). Decisions
   belong in files (ADRs, `rules.yaml`, the modernization documents), so a new session can pick them up.
 - **Compact long sessions.** If a session must run long, use `/compact` after a milestone (if your version lists
   it in `/help`) and re-state the current task and the files that matter.
+- **Course-correct early.** When a turn drifts, stop it instead of waiting. CLI: press Esc, then `/rewind` to an
+  earlier prompt. App: click Stop, then Revert on an earlier prompt. Then restate the scope and the negative
+  constraints.
 - **Resume deliberately.** `agy --continue` resumes the latest conversation and `agy --conversation <id>` a
   specific one. Prefer a fresh session over resuming a long one that drifted.
 
@@ -108,6 +123,40 @@ agy -p "Read modernization/inventory.json and the billing module. List its entry
 | Review in a fresh session | a new session with only the diff, the slice's REQs and the gates; ask it to find what breaks a REQ | review comments |
 | Tech debt walk-through | start from the inventory code signals; read the files behind the top hotspots and cycles | 10-tech-debt.md items with evidence |
 
+### Copy-paste prompts: goal, scope, constraints, verification
+
+Each prompt has the four parts Antigravity recommends. Replace the `<...>` parts.
+
+```text
+Phase 1 (discovery)
+Goal: run /modernprint --phase 1 --goal auto on this repository.
+Scope: whole repo, or --module <path>. Read code, build files, docs and tests.
+Constraints: write only under modernization/. Do not install tools without asking. Label every REQ and rule
+with file:symbol or (needs confirmation). No new values in rules.yaml that the code does not contain.
+Verification: list REQs (observed vs needs confirmation), rules, slices and open questions; run
+`git status` and show that only modernization/ changed.
+
+Phase 2 (dry run)
+Goal: run /modernprint --phase 2 for the slices in 08-migration-plan.md.
+Scope: OpenRewrite dryRun per slice, the reports the goals need, the baseline.
+Constraints: never rewrite:run. No tracked file changes. Check every recipe ID with rewrite:discover first.
+Verification: one patch per slice in modernization/patches/, baseline numbers in 06, `git diff` empty.
+
+Phase 3 (one slice)
+Goal: /plan, then migrate slice <S-id> from 08-migration-plan.md.
+Scope: only files the slice lists; local branch modernize/<S-id>.
+Constraints: characterization tests first, committed separately. Do not edit or delete existing tests or
+assertions. No changes outside the slice scope.
+Verification: run <build and test command>, coverage and PIT on touched packages, contract diff; report each
+gate as pass/fail and revert if any fails.
+
+Explain a module
+Goal: explain module <X>: entry points, main services, data, integrations.
+Scope: <path>; modernization/inventory.json.
+Constraints: read only; cite file:symbol for every statement; mark guesses (inferred).
+Verification: list the 3 statements you are least sure of, with the file to check.
+```
+
 ## 8. Anti-patterns
 
 - **Letting the agent edit tests until they pass.** Existing tests and their assertions are the behaviour
@@ -133,6 +182,12 @@ Before sending any client code to a hosted model:
 - [ ] `12-learnings.md` contains no client code, names of customers, hostnames or secrets.
 
 ## 10. Logging learnings (12-learnings.md)
+
+Two levels, two places:
+- **Repo-level corrections** (a build flag, a convention the agent keeps getting wrong): run `/learn` right after
+  the fix. Antigravity drafts a rule or skill proposal. Review it before saving, and keep `AGENTS.md` a router.
+- **Engagement-level learnings** (what worked, what misled, time spent): `12-learnings.md`, as below. This one is
+  shareable after review.
 
 Add one entry per working session, right after it, while details are fresh:
 

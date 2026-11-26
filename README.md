@@ -145,6 +145,9 @@ Prerequisites per tool and phase: [GETTING_STARTED.md](GETTING_STARTED.md#0-prer
 
 ### Working with Antigravity
 
+**In a hurry?** [docs/cheatsheet.md](docs/cheatsheet.md) is one page: which tool when, the flags, the engagement
+flow and a demo script.
+
 [docs/antigravity-playbook.md](docs/antigravity-playbook.md) has hands-on patterns for using the Antigravity
 IDE, the desktop app and the `agy` CLI with this kit on a large legacy Java codebase: setup, modes, subagents
 per module, headless runs, task patterns, anti-patterns, a confidentiality checklist and the learnings log.
@@ -163,6 +166,7 @@ _shared/generated-output.md     rules for every generated file (copied into each
 install.sh                      one installer for all tools and hosts
 GETTING_STARTED.md              phases, prerequisites, which path for which repo
 docs/antigravity-playbook.md    working patterns for Antigravity on a large legacy codebase
+docs/cheatsheet.md              one page: which tool when, flags, engagement flow, demo script
 <tool>/
 ├── skills/<skill>/SKILL.md     portable skill (frontmatter: name, description only)
 │   ├── references/             detail read per phase
