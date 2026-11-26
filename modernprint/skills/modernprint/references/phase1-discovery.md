@@ -153,3 +153,19 @@ Phase 1 never copies the file into `src/test`, and never adds the ArchUnit depen
   unique REQ-IDs per area, one 07/09/10/11 with module tags.
 - Sample, do not read everything. Record observed n/m per module (entry points read of entry points found), and
   list unread modules or capabilities as "not analysed" in 09.
+
+## Graph facts (optional, `--graph`)
+
+Applies only when a graphify output exists (`./graphify-out` or `--graph <dir>`); rules in
+[graph-input.md](graph-input.md). Without a graph, skip this section; nothing else changes.
+
+- `inventory.py --graph` adds a `graph` block: package dependencies (EXTRACTED vs INFERRED edge counts),
+  package cycles from EXTRACTED edges only, hubs (classes with the most distinct inbound files), coverage gaps
+  from the graph's Corpus Check, and freshness. Test nodes are excluded.
+- The graph says what is, at the commit it was built. Copy the provenance suffix into every document that uses
+  it. If it is stale, say so next to the numbers, or ask the user to run `graphify update .` first.
+- 03-architecture-current: package dependencies and cycles are evidence for containers and boundaries. Hubs
+  show coupling, not importance or business value.
+- 08-migration-plan: per slice, `graphify affected <entry class>` lists the impacted files; cite them as
+  `(observed, graph @ <sha>)`. Read the cited `source_file:Lnn` before a claim becomes a requirement or rule.
+- Communities are inferred clusters. Report their count at most; slices stay package/domain based.

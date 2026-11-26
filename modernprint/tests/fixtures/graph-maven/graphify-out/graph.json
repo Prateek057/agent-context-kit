@@ -1,0 +1,255 @@
+{
+ "directed": false,
+ "multigraph": false,
+ "graph": {
+  "schema_version": 1,
+  "graphify_version": "0.9.120"
+ },
+ "nodes": [
+  {
+   "id": "ordercontroller",
+   "label": "OrderController",
+   "source_file": "src/main/java/com/acme/orders/OrderController.java",
+   "source_location": "L3",
+   "file_type": "code",
+   "community": 0,
+   "community_name": "c0",
+   "_java_type": {
+    "package": "com.acme.orders",
+    "imports": []
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "ordercontroller_post",
+   "label": "post()",
+   "source_file": "src/main/java/com/acme/orders/OrderController.java",
+   "source_location": "L6",
+   "file_type": "code",
+   "community": 0,
+   "community_name": "c0"
+  },
+  {
+   "id": "orderservice",
+   "label": "OrderService",
+   "source_file": "src/main/java/com/acme/orders/OrderService.java",
+   "source_location": "L6",
+   "file_type": "code",
+   "community": 0,
+   "community_name": "c0",
+   "_java_type": {
+    "package": "com.acme.orders",
+    "imports": [
+     "com.acme.billing.Invoice",
+     "com.acme.billing.InvoiceService"
+    ]
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "orderservice_place",
+   "label": "place()",
+   "source_file": "src/main/java/com/acme/orders/OrderService.java",
+   "source_location": "L7",
+   "file_type": "code",
+   "community": 0,
+   "community_name": "c0"
+  },
+  {
+   "id": "invoice",
+   "label": "Invoice",
+   "source_file": "src/main/java/com/acme/billing/Invoice.java",
+   "source_location": "L5",
+   "file_type": "code",
+   "community": 1,
+   "community_name": "c1",
+   "_java_type": {
+    "package": "com.acme.billing",
+    "imports": [
+     "com.acme.customer.Customer"
+    ]
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "invoiceservice",
+   "label": "InvoiceService",
+   "source_file": "src/main/java/com/acme/billing/InvoiceService.java",
+   "source_location": "L3",
+   "file_type": "code",
+   "community": 1,
+   "community_name": "c1",
+   "_java_type": {
+    "package": "com.acme.billing",
+    "imports": []
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "invoiceservice_create",
+   "label": "create()",
+   "source_file": "src/main/java/com/acme/billing/InvoiceService.java",
+   "source_location": "L4",
+   "file_type": "code",
+   "community": 1,
+   "community_name": "c1"
+  },
+  {
+   "id": "tax",
+   "label": "Tax",
+   "source_file": "src/main/java/com/acme/billing/internal/Tax.java",
+   "source_location": "L5",
+   "file_type": "code",
+   "community": 1,
+   "community_name": "c1",
+   "_java_type": {
+    "package": "com.acme.billing.internal",
+    "imports": [
+     "com.acme.customer.Customer"
+    ]
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "customer",
+   "label": "Customer",
+   "source_file": "src/main/java/com/acme/customer/Customer.java",
+   "source_location": "L5",
+   "file_type": "code",
+   "community": 1,
+   "community_name": "c1",
+   "_java_type": {
+    "package": "com.acme.customer",
+    "imports": [
+     "com.acme.billing.Invoice"
+    ]
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "orderservicetest",
+   "label": "OrderServiceTest",
+   "source_file": "src/test/java/com/acme/orders/OrderServiceTest.java",
+   "source_location": "L3",
+   "file_type": "code",
+   "community": 2,
+   "community_name": "c2",
+   "_java_type": {
+    "package": "com.acme.orders",
+    "imports": []
+   },
+   "_callable_class": true
+  },
+  {
+   "id": "java_lang_string",
+   "label": "String",
+   "source_file": "",
+   "source_location": "",
+   "file_type": "concept",
+   "community": 2,
+   "community_name": "c2"
+  }
+ ],
+ "links": [
+  {
+   "source": "ordercontroller",
+   "target": "ordercontroller_post",
+   "relation": "method",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/orders/OrderController.java",
+   "source_location": "L6",
+   "weight": 1.0
+  },
+  {
+   "source": "orderservice",
+   "target": "orderservice_place",
+   "relation": "method",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/orders/OrderService.java",
+   "source_location": "L7",
+   "weight": 1.0
+  },
+  {
+   "source": "invoiceservice",
+   "target": "invoiceservice_create",
+   "relation": "method",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/billing/InvoiceService.java",
+   "source_location": "L4",
+   "weight": 1.0
+  },
+  {
+   "source": "ordercontroller_post",
+   "target": "orderservice_place",
+   "relation": "calls",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/orders/OrderController.java",
+   "source_location": "L6",
+   "weight": 1.0
+  },
+  {
+   "source": "orderservice",
+   "target": "invoice",
+   "relation": "imports",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/orders/OrderService.java",
+   "source_location": "L3",
+   "weight": 1.0
+  },
+  {
+   "source": "orderservice_place",
+   "target": "invoiceservice_create",
+   "relation": "calls",
+   "confidence": "INFERRED",
+   "source_file": "src/main/java/com/acme/orders/OrderService.java",
+   "source_location": "L7",
+   "weight": 1.0
+  },
+  {
+   "source": "invoice",
+   "target": "customer",
+   "relation": "imports",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/billing/Invoice.java",
+   "source_location": "L3",
+   "weight": 1.0
+  },
+  {
+   "source": "tax",
+   "target": "customer",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/billing/internal/Tax.java",
+   "source_location": "L6",
+   "weight": 1.0
+  },
+  {
+   "source": "customer",
+   "target": "invoice",
+   "relation": "references",
+   "confidence": "EXTRACTED",
+   "source_file": "src/main/java/com/acme/customer/Customer.java",
+   "source_location": "L6",
+   "weight": 1.0
+  },
+  {
+   "source": "orderservicetest",
+   "target": "orderservice",
+   "relation": "imports",
+   "confidence": "EXTRACTED",
+   "source_file": "src/test/java/com/acme/orders/OrderServiceTest.java",
+   "source_location": "L4",
+   "weight": 1.0
+  },
+  {
+   "source": "customer",
+   "target": "java_lang_string",
+   "relation": "references",
+   "confidence": "INFERRED",
+   "source_file": "src/main/java/com/acme/customer/Customer.java",
+   "source_location": "L5",
+   "weight": 1.0
+  }
+ ],
+ "hyperedges": []
+}

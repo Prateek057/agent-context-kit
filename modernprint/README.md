@@ -16,6 +16,19 @@ legacy framework swaps (EJB, Struts, JSF, plain JAX-RS), monolith decomposition 
 
 Phase 3 is documented and guarded since 0.1.0. It runs only on a slice that you approved by ID.
 
+### New in 0.4.0: optional code knowledge graph
+
+If a [graphify](https://github.com/safishamsi/graphify) output exists (`./graphify-out`, or `--graph <dir>`),
+`inventory.py` adds a `graph` block: package dependencies, cycles from extracted edges, hub classes, coverage
+gaps and freshness against the commit the graph was built at. Phase 1 uses it as evidence for the current
+architecture and for slice impact (`graphify affected`). The graph says what is (and may be stale); the
+modernization documents say what should be. Without a graph, nothing changes. Use `--graph none` to ignore
+one. Rules: [graph-input.md](skills/modernprint/references/graph-input.md).
+
+```text
+/modernprint --phase 1 --graph graphify-out
+```
+
 ### New in 0.3.0: architecture, big picture first
 
 Phase 1 now draws architecture at the level you ask for. The default is the big picture: system context and

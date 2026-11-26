@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Read-only inventory of a Java/Kotlin repository for modernization planning.
 
-Usage: python3 inventory.py --root . [--format json|md] [--out modernization/inventory.json]
+Usage: python3 inventory.py --root . [--format json|md] [--out modernization/inventory.json] [--graph <dir>|none]
 Standard library only. Never writes outside --out. Exit code 0 even when nothing is found.
 One pass over the files and one `git log` call (hotspots), so it stays usable on large repositories.
+Optional: if <root>/graphify-out/graph.json exists (or --graph <dir>), adds a "graph" section (graph_facts.py).
+Without a graph the output is unchanged.
 """
 import argparse
 import json
@@ -14,9 +16,9 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 SKIP_DIRS = {".git", "target", "build", "out", "bin", "node_modules", ".gradle", ".idea", ".mvn", ".contextprint",
-             "modernization", ".agents", ".claude", ".gemini", ".specify"}
+             "modernization", ".agents", ".claude", ".gemini", ".specify", "graphify-out"}
 MAX_BYTES = 200_000
 SRC_EXT = {".java", ".kt", ".kts", ".groovy", ".scala"}
 
@@ -388,7 +390,7 @@ def code_signals(root, s):
             "package_cycle_count": len(cycles), "debt_signals": debt}
 
 
-def build(root):
+def build(root, graph=None):
     files = list(walk(root))
     b, s, c = parse_build(root, files), scan_sources(root, files), scan_config(root, files)
     inv = {"tool": "modernprint-inventory", "version": VERSION, "root": str(root), "commit": git_commit(root),
@@ -400,6 +402,12 @@ def build(root):
            "config": c}
     inv["sources"].update(code_signals(root, s))
     inv["goals"] = detect_goals(b, s, c)
+    import graph_facts  # optional graph input; see references/graph-input.md
+    gdir = graph_facts.find_graph(root, graph)
+    if gdir:
+        inv["graph"] = graph_facts.facts(root, gdir)
+    elif graph and graph.lower() != "none":
+        sys.stderr.write(f"--graph {graph}: no graph.json found; continuing without graph input\n")
     return inv
 
 
@@ -444,6 +452,9 @@ def to_md(inv):
     if s.get("largest_files"):
         lines += ["", "Largest main files:", ""]
         lines += [f"- `{x['file']}`: {x['lines']} lines" for x in s["largest_files"][:10]]
+    if inv.get("graph"):
+        import graph_facts
+        lines += ["", graph_facts.to_md(inv["graph"]).rstrip("\n")]
     return "\n".join(lines) + "\n"
 
 
@@ -452,11 +463,12 @@ def main(argv=None):
     ap.add_argument("--root", default=".")
     ap.add_argument("--format", choices=("json", "md"), default="json")
     ap.add_argument("--out", help="write to this file instead of stdout")
+    ap.add_argument("--graph", help="graphify-out dir with graph.json (default: auto-detect <root>/graphify-out; 'none' to skip)")
     a = ap.parse_args(argv)
     root = Path(a.root).resolve()
     if not root.is_dir():
         sys.exit(f"not a directory: {root}")
-    inv = build(root)
+    inv = build(root, a.graph)
     text = json.dumps(inv, indent=2) + "\n" if a.format == "json" else to_md(inv)
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)

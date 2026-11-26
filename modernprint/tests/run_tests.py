@@ -150,5 +150,56 @@ check(props.exists() and "freeze.store.default.allowStoreCreation=true" in props
 check(f'VERSION = "{json.loads((HERE.parent / "plugin.json").read_text())["version"]}"'
       in (HERE.parent / "skills/modernprint/scripts/inventory.py").read_text(), "inventory.py VERSION matches plugin.json")
 
+# 0.4.0: optional graphify graph input; identical output without a graph
+import graph_facts  # noqa: E402
+GFIX = FIX / "graph-maven"
+gf = graph_facts.facts(GFIX, GFIX / "graphify-out")
+deps = {(d["from"], d["to"]): d for d in gf["package_deps"]}
+ob = deps.get(("com.acme.orders", "com.acme.billing"), {})
+check(ob.get("edges") == 2 and ob.get("extracted") == 1 and ob.get("inferred") == 1 and ob.get("label") == "observed",
+      f"graph: orders -> billing 2 edges (1 extracted, 1 inferred) {ob}")
+check(deps.get(("com.acme.billing", "com.acme.customer"), {}).get("edges") == 2
+      and deps.get(("com.acme.customer", "com.acme.billing"), {}).get("edges") == 1, "graph: billing <-> customer deps (internal rolls up)")
+check(gf["package_cycles"] == [["com.acme.billing", "com.acme.customer"]], f"graph: cycle from extracted edges {gf['package_cycles']}")
+check(gf["test_nodes_excluded"] == 1 and "OrderServiceTest" not in json.dumps(gf["hubs"]), "graph: test nodes excluded")
+check([h["name"] for h in gf["hubs"][:2]] == ["Customer", "Invoice"] and gf["hubs"][0]["inbound_files"] == 2,
+      f"graph: hubs ranked by inbound files {[h['name'] for h in gf['hubs'][:3]]}")
+check(gf["coverage"]["unclassified"] and gf["coverage"]["token_cost"].startswith("0 input"), "graph: corpus check coverage + token cost")
+check(gf["freshness"]["method"].startswith("mtime") and gf["freshness"]["label"] == "inferred",
+      "graph: no built_at_commit -> mtime freshness, inferred")
+with_graph = inventory.build(GFIX)
+check("graph" in with_graph and with_graph["graph"]["package_cycles"] == gf["package_cycles"], "inventory: graph block when graphify-out exists")
+check("graph" not in inventory.build(GFIX, graph="none"), "inventory: --graph none skips the graph")
+check("graph" not in inventory.build(FIX / "cycle-maven"), "inventory: no graph block without graphify-out (unchanged output)")
+check("## Graph facts (graphify, optional)" in inventory.to_md(with_graph)
+      and "## Graph facts" not in inventory.to_md(inventory.build(FIX / "cycle-maven")), "inventory md: graph section only with a graph")
+check("graphify-out" not in json.dumps(inventory.build(FIX)["sources"]), "inventory: graphify-out not scanned as source")
+if shutil.which("git"):
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp) / "r"
+        shutil.copytree(GFIX, repo)
+        run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, check=True).stdout.strip()
+        run("init", "-q")
+        run("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")
+        run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init")
+        gj = repo / "graphify-out/graph.json"
+        data = json.loads(gj.read_text())
+        data["built_at_commit"] = run("rev-parse", "HEAD")
+        gj.write_text(json.dumps(data))
+        run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qam", "stamp graph")
+        f1 = graph_facts.facts(repo, repo / "graphify-out")["freshness"]
+        check(f1["method"] == "commit" and f1["status"] == "fresh" and f1["commits_behind"] == 1,
+              f"graph freshness: graph-only commit after build -> fresh {f1['status']}, {f1['commits_behind']}")
+        svc = repo / "src/main/java/com/acme/orders/OrderService.java"
+        svc.write_text(svc.read_text() + "// changed\n")
+        run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qam", "code change")
+        f2 = graph_facts.facts(repo, repo / "graphify-out")["freshness"]
+        check(f2["status"] == "stale" and f2["commits_behind"] == 2 and f2["changed_files"] == [str(svc.relative_to(repo))],
+              f"graph freshness: code commit after build -> stale {f2['status']}, {f2['changed_files']}")
+skill_text = (HERE.parent / "skills/modernprint/SKILL.md").read_text()
+check("--graph" in skill_text and "references/graph-input.md" in skill_text and (refs / "graph-input.md").exists(),
+      "SKILL.md: --graph documented, graph-input reference present")
+check("## Graph facts (optional" in phase1 and "communities" in phase1.lower(), "phase1-discovery: graph facts section")
+
 print("ALL PASSED" if ok else "SOME CHECKS FAILED")
 sys.exit(0 if ok else 1)

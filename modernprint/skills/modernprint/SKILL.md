@@ -30,6 +30,7 @@ that modernprint does not support this stack yet, and suggest blueprint/contextp
 | `--arch-detail` | `big-picture` (system context + containers) or `overview` (adds modules, layers, one main flow; no classes) | `big-picture` |
 | `--arch-rules` | flag: also draft ArchUnit boundary rules in `<out>/architecture/` | off |
 | `--out` | output folder | `modernization/` |
+| `--graph` | a graphify output dir, or `none` (optional code knowledge graph, see [references/graph-input.md](references/graph-input.md)) | auto-detect `./graphify-out` |
 
 `auto` selects goals the inventory marks `yes`. Goals marked `consider` are listed for the user; they never run
 unless the user names them. `kotlin-convert` and `decompose` are always opt-in.
@@ -48,7 +49,8 @@ unless the user names them. `kotlin-convert` and `decompose` are always opt-in.
 ## Phase 0: doctor (always runs first, read-only unless the user agrees to installs)
 
 1. `python3 "$SKILL_DIR/scripts/inventory.py" --root . --out <out>/inventory.json`, then the same with
-   `--format md --out <out>/00-inventory.md`.
+   `--format md --out <out>/00-inventory.md`. Pass `--graph <dir|none>` through; when a graph is found the
+   inventory gains a `graph` block (package dependencies, cycles, hubs, freshness). Without one, nothing changes.
 2. Show the goals table (yes / consider / no, with reasons). Ask the user to confirm or change the goal list.
 3. `python3 "$SKILL_DIR/scripts/doctor.py" --root . --goals <list> --target-java <n>`. Show the table.
 4. For each missing `required` or `adopt` tool, ask once (one question listing all of them). Install only the
@@ -76,12 +78,16 @@ Read [references/phase1-discovery.md](references/phase1-discovery.md) before sta
    containers as Mermaid diagrams, no classes). Write current and target architecture for the selected goals,
    with the "boundaries to keep" (AR-IDs), and one ADR proposal per real decision (`<out>/adr/`). With
    `--arch-rules`, also draft `<out>/architecture/ArchitectureRulesTest.java` and `archunit.properties` from the templates.
+   If the inventory has a `graph` block, use its package dependencies and cycles as evidence for containers and
+   boundaries (what is), labelled per the graph reference; the target stays what should be.
 6. **Contracts capture plan.** How to freeze external behaviour before migrating: OpenAPI from the running app
    (springdoc or springfox), DB schema from migrations (Flyway/Liquibase) or SchemaSpy, message schemas.
 7. **Test baseline.** Coverage per REQ, gaps, the characterization tests to add first (ApprovalTests or
    snapshot-style for endpoints and batch outputs), and a PIT baseline on the packages that each slice touches.
 8. **Risks, migration plan, open questions.** Slices are small and independently shippable. Each slice lists
-   goal, scope, recipe IDs from [references/goals.md](references/goals.md), gates, rollback.
+   goal, scope, recipe IDs from [references/goals.md](references/goals.md), gates, rollback. With a graph, add
+   the impact of each slice (`graphify affected <entry class>`), cited with the graph commit. Slices stay
+   package/domain based; graph communities are never slices.
 9. **Technical debt and priorities.** From the inventory code signals (hotspots, largest files, package cycles,
    debt signals) and the files behind them, write `10-tech-debt.md` (TD-IDs with evidence, impact, effort). Score
    slices and TD items in `11-priorities.md` (a heuristic, set with the team) and propose 2–3 pilot candidates.
