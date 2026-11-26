@@ -86,3 +86,5 @@ Uses `spring-petclinic` at the Boot 2.7 / Java 8 commit on a scratch clone. Pre-
 - Agent drifts: Esc, `/rewind` (CLI) or Stop, Revert (App). Restate scope and constraints.
 - Tool missing: `/modernprint --phase 0` lists it. Never install on the client machine without asking.
 - Build linter fails on `modernization/` (for example nohttp): skip it for the run, propose a suppression in S0.
+
+Maintaining the kit itself: `python3 tests/kit_audit.py`, the opt-in pre-commit hook and the release review prompt are described in the [README](../README.md#maintaining-the-kit).

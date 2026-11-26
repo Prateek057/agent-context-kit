@@ -4,6 +4,7 @@
     {"check": "K1", "identical_to": "_shared/*.md", "reason": "references/ copies of _shared rules are intentional and kept byte-identical by tests/run_tests.py"},
     {"check": "K1", "paths": ["*/skills/*/references/templates/**", "*/skills/*/templates/**"], "match": "generated-by:", "reason": "every template starts with the same provenance header by design"},
     {"check": "K6", "paths": ["*/skills/*/references/templates/**", "*/skills/*/templates/**"], "reason": "template links are relative to the generated output folder (for example modernization/), not to the kit"},
-    {"check": "K3", "flags": ["--version"], "reason": "GETTING_STARTED prerequisite checks call external CLIs (python3 --version, git --version, node --version)"}
+    {"check": "K3", "flags": ["--version"], "reason": "GETTING_STARTED prerequisite checks call external CLIs (python3 --version, git --version, node --version)"},
+    {"check": "K3", "flags": ["--no-verify"], "reason": "git's own flag, documented in README as the pre-commit hook bypass"}
   ]
 }

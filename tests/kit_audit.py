@@ -19,9 +19,9 @@ does (shared copies identical, frontmatter, host lock-in, manifest versions agre
 K3 rule. Source of truth is the Arguments table of a skill: rows starting with `--flag` in SKILL.md or in
 references/arguments.md (columns: flag | values | default). Every table flag must appear in the tool README.
 Every --flag in a tool README, README.md, GETTING_STARTED.md or docs/cheatsheet.md must be a table flag, a
-script flag (argparse in skills/*/scripts/*.py), an install.sh flag, or allow-listed. The cheatsheet is a
-curated subset ("flags you will actually use"), so it is checked for unknown flags and defaults, not for
-completeness. A default stated next to a flag ("default: x", "default `--flag x`") must match the table.
+script flag (argparse in skills/*/scripts/*.py or tests/*.py), an install.sh flag, or allow-listed. The
+cheatsheet is a curated subset ("flags you will actually use"), so it is checked for unknown flags and defaults,
+not for completeness. A default stated next to a flag ("default: x", "default `--flag x`") must match the table.
 
 Intentional exceptions live in tests/kit_audit_allow.json; every entry needs a "reason". Unused entries warn.
 --staged limits K1/K7 to pairs that involve a staged file (paired against everything); files are read from the
@@ -185,7 +185,7 @@ class Audit:
     def k3(self):
         tables = {t: self.flag_tables(t) for t in self.tools}
         known = {f for rows in tables.values() for f in rows}
-        for p in self.root.glob("*/skills/*/scripts/*.py"):
+        for p in list(self.root.glob("*/skills/*/scripts/*.py")) + list(self.root.glob("tests/*.py")):
             known |= set(re.findall(r"add_argument\(\s*[\"'](--[a-z][\w-]*)", p.read_text()))
         inst = self.root / "install.sh"
         if inst.exists():

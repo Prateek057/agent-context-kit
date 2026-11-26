@@ -120,4 +120,7 @@ for host in "${HOST_LIST[@]}"; do
   fi
 done
 [ "$ACTION" = install ] && echo "Restart the host apps to pick up changes."
+if [ "$ACTION" = install ] && [ -d "$ROOT/.git" ] && [ "$(git -C "$ROOT" config core.hooksPath 2>/dev/null)" != ".githooks" ]; then
+  echo "Working on the kit itself? Opt in to the pre-commit self-audit: git -C \"$ROOT\" config core.hooksPath .githooks"
+fi
 exit 0

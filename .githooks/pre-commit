@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Pre-commit self-audit for agent-context-kit (opt in once: git config core.hooksPath .githooks).
+# Runs the test suite, then kit_audit on the staged files. Errors block the commit; warnings never do.
+# Bypass for one commit: git commit --no-verify
+set -uo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT" || exit 1
+PY="$(command -v python3 || command -v python)"
+
+echo "pre-commit: tests/run_tests.py"
+if ! out="$("$PY" tests/run_tests.py 2>&1)"; then
+  echo "$out" | grep -v '^PASS ' | tail -40
+  echo "pre-commit: tests failed. Fix them, or bypass with: git commit --no-verify" >&2
+  exit 1
+fi
+
+echo "pre-commit: tests/kit_audit.py --staged"
+if ! "$PY" tests/kit_audit.py --staged; then
+  echo "pre-commit: kit_audit found errors (warnings never block). Fix them, allow-list with a reason in tests/kit_audit_allow.json, or bypass with: git commit --no-verify" >&2
+  exit 1
+fi

@@ -167,6 +167,9 @@ install.sh                      one installer for all tools and hosts
 GETTING_STARTED.md              phases, prerequisites, which path for which repo
 docs/antigravity-playbook.md    working patterns for Antigravity on a large legacy codebase
 docs/cheatsheet.md              one page: which tool when, flags, engagement flow, demo script
+docs/kit-review-prompt.md       optional agent review of the kit before a release
+.githooks/pre-commit            opt-in hook: tests + kit_audit --staged (git config core.hooksPath .githooks)
+tests/kit_audit.py              kit self-audit; budgets in tests/budgets.json, exceptions in tests/kit_audit_allow.json
 <tool>/
 ├── skills/<skill>/SKILL.md     portable skill (frontmatter: name, description only)
 │   ├── references/             detail read per phase
@@ -188,7 +191,19 @@ New tools are picked up automatically when they follow `*/skills/*/SKILL.md`.
 python3 tests/run_tests.py               # toolkit consistency checks + every <tool>/tests/run_tests.py
 python3 contextprint/tests/run_tests.py  # contextprint audit tests
 python3 modernprint/tests/run_tests.py   # modernprint inventory and doctor tests
+python3 tests/kit_audit.py               # self-audit: duplicates, single-source rules, flags, versions, budgets, links
 ```
+
+### Maintaining the kit
+
+- `tests/kit_audit.py` audits the kit's own docs (checks K1–K8 are listed at the top of the script). Errors exit 1;
+  warnings never fail. Size budgets live in `tests/budgets.json`; intentional exceptions in
+  `tests/kit_audit_allow.json`, each with a reason.
+- Pre-commit hook: opt in once with `git config core.hooksPath .githooks`. It runs the tests and
+  `kit_audit.py --staged` and blocks on errors. Bypass one commit with `git commit --no-verify`.
+- CI: `.github/workflows/check.yml` runs the same two commands on push and pull request.
+- Before a release: [docs/kit-review-prompt.md](docs/kit-review-prompt.md) is an optional agent review of the
+  changes since the last tag (report and proposed diffs only).
 
 ## Limits
 
