@@ -41,3 +41,6 @@ spec or contract go to the open questions list.
 - 3–5 conventions, each with `(observed n/m)` or `(inferred)`
 - wiring step, if any
 - open questions (contradictions, unclear intent)
+
+In `with-decisions` mode, keep minority variants with their counts too. Phase 4b (`decisions.md`) needs them to list
+legacy variants and to decide whether the majority conflicts with a decision.

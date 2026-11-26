@@ -101,6 +101,10 @@ Each tool samples the repo and writes a draft convention skill with `(observed n
 line to `AGENTS.md` if the file exists. Review the drafts. In our own benchmark, generated convention skills did
 not beat no skill at all, so keep only what helps on your tasks.
 
+codeprint reads decision documents too. With accepted ADRs or `architecture.md` it labels conventions as decided,
+observed or legacy, and lists undecided concerns. In a greenfield repo, run `codeprint --mode from-decisions` after
+Phase 2.
+
 ### Phase 4: Build and keep true
 
 Prerequisites: common only; a CI system for the gate.

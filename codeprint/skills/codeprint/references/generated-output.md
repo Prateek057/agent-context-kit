@@ -36,9 +36,23 @@ Every convention, rule, pitfall and anti-pattern ends with one label:
 |---|---|
 | `(observed n/m)` | seen in n of the m files you checked for it |
 | `(inferred)` | reasoned from what you saw, not directly seen; keep these few |
+| `(decided: ADR-007)` or `(decided: architecture.md#errors)` | a decision document states it; the link is required |
+| `(proposed: ADR-005)` | an ADR with status `proposed` states it; shown as "proposed target", never as decided |
+| `(legacy: TD-012, ADR-007)` | seen in code, but conflicts with a decision or a tech-debt item; existing code only, don't extend |
 
 - Anti-patterns need evidence: write "Don't use B; the repo uses A (observed 8/8, B 0/8)". If you cannot count it, leave it out.
 - A rule seen in only 1 of several files is not a convention. Mention it as a variant or skip it.
+- `decided` needs a link to a document that actually says it. A plausible best practice does not count.
+- Labels can combine: `(observed 9/12, decided: ADR-003)`.
+
+Decision sources, in precedence order (a higher source wins when two disagree):
+1. Accepted ADRs (`adr/`, `decisions/`, `modernization/adr/`, status accepted).
+2. `architecture.md` (and `modernization/04-architecture-target.md` once approved).
+3. Specs and contracts: link only, never copy values.
+4. Tech-debt items (`modernization/10-tech-debt.md`) and "Boundaries to keep" (AR-IDs). These only mark code as legacy; they don't define a convention by themselves.
+5. Enforced tooling config (ArchUnit rules, Checkstyle, detekt, ktlint, Spotless, ESLint and similar). It counts as decided because the build enforces it.
+
+ADRs with status `proposed` are never decided. Superseded or rejected ADRs are ignored.
 
 ## 5. Conventions, not rules
 

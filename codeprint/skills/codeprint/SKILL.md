@@ -24,6 +24,15 @@ Requirements, specs, contracts, `AGENTS.md` → `contextprint`.
 Read `references/generated-output.md`. It defines where to write, the provenance line, evidence labels,
 "conventions, not rules", writing style, routing and the final message. Every phase below follows it.
 
+## Arguments
+
+| Argument | Values | Default |
+|---|---|---|
+| `--mode` | `observe`, `from-decisions`, `with-decisions` | `with-decisions` if decision documents exist, else `observe` |
+
+Modes, decision sources and their precedence are in `references/decisions.md`. Without decision documents the
+output is the same as in earlier versions.
+
 ## Phases
 
 Announce each phase as `[phase N/6] <name>`. Read the phase's reference file just before running it, not upfront.
@@ -33,13 +42,18 @@ Announce each phase as `[phase N/6] <name>`. Read the phase's reference file jus
 | 1 | Topology (monorepo / monolith / single service) | `references/topology.md` |
 | 2 | Languages and frameworks, per module | `references/languages.md` |
 | 3 | Code subtypes (and which to skip) | `references/subtypes.md` |
-| 4 | Pattern extraction from samples, with counts | `references/extraction.md` |
+| 4 | Pattern extraction from samples, with counts (skip in `from-decisions`) | `references/extraction.md` |
+| 4b | Check against decisions: decided, proposed, legacy, undecided (skip in `observe`) | `references/decisions.md` |
 | 5 | Write `patterns/SKILL.md` | `references/output-format.md` |
 | 6 | Write `use-patterns/SKILL.md`, add the route line, report | `references/use-patterns-template.md` |
 
 Also check in phase 1 whether the repo has requirements, specs, contracts or ADRs (for example `REQUIREMENTS.md`,
 `specs/`, `contracts/`, `*.rules.yaml`, `openapi.*`, `decisions/`, `adr/`). If so, the output links to them and
-never restates their values.
+never restates their values. Also record the decision sources (`references/decisions.md`).
+
+Sparse-repo check in phase 1: if most subtypes have fewer than about 3 files, report "too little code to observe
+conventions". Suggest `--mode from-decisions` if decision documents exist, otherwise contextprint. Do not silently
+write a thin observed skill.
 
 ## Sampling budget
 
@@ -64,4 +78,7 @@ Otherwise run the phases above in the session. The output rules are identical.
 | Telegraphic, compressed bullets | Short plain sentences; keep the reason for non-obvious rules |
 | Same patterns for every monorepo package | Check whether packages differ; note differences per package |
 | Tests or infra sections in patterns | Tell the user to run testprint / infraprint |
+| Majority wins over a decision | Phase 4b: code that conflicts with an accepted ADR goes under "Legacy, don't extend" |
+| Inventing conventions in a greenfield repo | Use decisions only; list gaps under "Undecided"; never write ADRs |
+| Treating a proposed ADR as decided | Label it `(proposed: ADR-x)`; only accepted ADRs are decided |
 | Claiming token savings | Report what was generated; savings are only known if measured |

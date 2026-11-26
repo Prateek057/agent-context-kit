@@ -13,7 +13,7 @@ Next to the patterns skill, e.g. `.claude/skills/use-patterns/SKILL.md` or `.age
 name: use-patterns
 description: Carries out a coding task in <repo-name> following the patterns skill, with plan, implement, wire and verify checkpoints. Use for new handlers, endpoints, services or other application code.
 ---
-<!-- generated-by: codeprint 2.0.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+<!-- generated-by: codeprint 2.1.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
 
 # Use patterns: task executor
 
@@ -25,12 +25,23 @@ checkpoints below apply only where it is silent.
 2. Read the "copy from" file for each new file you create.
 3. If the task involves rules or values (limits, error codes, timeouts), read the linked contract or spec. Never
    take values from memory or from the patterns skill.
+4. Pick the view for this task. It matters only where the patterns skill has "Legacy, don't extend" or "Undecided"
+   sections.
+
+| Task | View | Why |
+|---|---|---|
+| New file, new feature, new module | **to-be** (decided conventions, "copy from" reference) | stops debt spreading |
+| Small fix inside an existing legacy file | **as-is** locally, unless the fix is in a slice that migrates that convention | mixing styles inside one file raises review risk |
+| Refactoring slice (e.g. a modernprint Phase 3 slice) | **to-be**, with the slice's ADR | the purpose of the slice |
+| Concern listed under "Undecided" | **ask** | no improvising |
+
+A `(proposed: ADR-x)` target is not a decision. Use it only if the user or the task says so.
 
 ## Checkpoints
 
 | # | Checkpoint | What happens |
 |---|---|---|
-| 1 | Plan | List files to create or change, the subtypes involved, and any assumption that needs confirming. |
+| 1 | Plan | List files to create or change, the subtypes involved, and any assumption that needs confirming. View: as-is / to-be, and why. |
 | 2 | Implement | Write code following the conventions; start from the canonical file. |
 | 3 | Wire | <ADAPT: registration step, e.g. "add the handler to handlers/registry.py"> |
 | 4 | Verify | Run <ADAPT: build/test command>; fix failures before reporting. |
