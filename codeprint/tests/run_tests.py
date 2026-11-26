@@ -60,8 +60,7 @@ check("majority does not win" in dec, "decisions.md: majority does not win over 
 
 # 3. SKILL.md
 skill = read(SKILL / "SKILL.md")
-lines = skill.count("\n")
-check(lines <= 85, f"SKILL.md stays under the line limit ({lines} <= 85)")
+# The SKILL.md line limit (85) lives in tests/budgets.json and is checked by tests/kit_audit.py (K5).
 check("references/decisions.md" in skill, "SKILL.md links references/decisions.md")
 check(re.search(r"(?m)^\| 4b \|", skill), "SKILL.md has a phase 4b row")
 check("--mode" in skill and all(m in skill for m in ("observe", "from-decisions", "with-decisions")),

@@ -1,0 +1,9 @@
+{
+  "_doc": "Intentional exceptions for tests/kit_audit.py. Every entry needs a reason. Forms: identical_to (skip byte-identical copies), paths (+ optional match substring) for K1/K2/K6/K7/K8, flags for K3. Entries that match nothing are reported.",
+  "allow": [
+    {"check": "K1", "identical_to": "_shared/*.md", "reason": "references/ copies of _shared rules are intentional and kept byte-identical by tests/run_tests.py"},
+    {"check": "K1", "paths": ["*/skills/*/references/templates/**", "*/skills/*/templates/**"], "match": "generated-by:", "reason": "every template starts with the same provenance header by design"},
+    {"check": "K6", "paths": ["*/skills/*/references/templates/**", "*/skills/*/templates/**"], "reason": "template links are relative to the generated output folder (for example modernization/), not to the kit"},
+    {"check": "K3", "flags": ["--version"], "reason": "GETTING_STARTED prerequisite checks call external CLIs (python3 --version, git --version, node --version)"}
+  ]
+}

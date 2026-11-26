@@ -119,5 +119,9 @@ for suite in sorted(ROOT.glob("*/tests/run_tests.py")):
     r = subprocess.run([sys.executable, str(suite)], capture_output=True, text=True)
     check(r.returncode == 0, f"{suite.relative_to(ROOT)} passes" + ("" if r.returncode == 0 else "\n" + r.stdout[-800:]))
 
+# 9. kit_audit self-tests (the audit itself runs separately: python3 tests/kit_audit.py)
+r = subprocess.run([sys.executable, str(ROOT / "tests/test_kit_audit.py")], capture_output=True, text=True)
+check(r.returncode == 0, "tests/test_kit_audit.py passes" + ("" if r.returncode == 0 else "\n" + r.stdout[-800:]))
+
 print("\nALL PASSED" if ok else "\nSOME TESTS FAILED")
 sys.exit(0 if ok else 1)

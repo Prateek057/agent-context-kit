@@ -1,0 +1,13 @@
+{
+  "_doc": "Single budget table for tests/kit_audit.py (K5). All matching budgets apply; overrides replace a limit for one path and need a reason. Over budget = error, at warn_ratio of the budget = warning.",
+  "warn_ratio": 0.9,
+  "budgets": [
+    {"glob": "*/skills/*/SKILL.md", "max_lines": 90, "reason": "always loaded when the skill triggers; detail belongs in references"},
+    {"glob": "*/skills/*/references/**", "max_bytes": 12288, "reason": "a reference is read whole; split it by concern before it grows past this"},
+    {"glob": "*/skills/*/references/templates/**", "max_lines": 200, "reason": "templates seed generated documents, which are limited to about 200 lines"},
+    {"glob": "*/skills/*/templates/**", "max_lines": 200, "reason": "templates seed generated documents, which are limited to about 200 lines"}
+  ],
+  "overrides": [
+    {"path": "codeprint/skills/codeprint/SKILL.md", "max_lines": 85, "reason": "codeprint keeps its stricter historical limit (was asserted in codeprint/tests/run_tests.py)"}
+  ]
+}
