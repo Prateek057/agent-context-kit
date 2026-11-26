@@ -3,6 +3,14 @@
 All output goes to `<out>/patches/` and `<out>/reports/`. If a command would modify files in place, do not run it.
 Run with the JDK the build needs today (the doctor reports it). Commands use the wrapper when it exists.
 
+## Order of work
+
+For each slice in the plan: run OpenRewrite `dryRun` with the slice's recipes, save the patch to
+`<out>/patches/<slice>.patch`, and record files touched and what the recipes did not cover. Also run the
+dependency report, OSV-Scanner and `jdeprscan` where the goals need them. Update `08-migration-plan.md` with real
+numbers and `07-risks.md` with findings. Capture the baseline: build, all tests, coverage, PIT on slice packages,
+OpenAPI and schema snapshots. The sections below give the commands.
+
 ## OpenRewrite dry run
 
 Maven (no pom change needed):

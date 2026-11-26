@@ -74,7 +74,8 @@ python3 skills/modernprint/scripts/doctor.py --root /path/to/repo --target-java 
 ```
 
 Phase 3 needs `--slice <id>`, an approved slice ID from `08-migration-plan.md`; without it Phase 3 refuses.
-`--out <dir>` changes the output folder (default `modernization/`).
+`--out <dir>` changes the output folder (default `modernization/`). All flags, values and defaults:
+[references/arguments.md](skills/modernprint/references/arguments.md).
 
 ## How it fits the kit
 

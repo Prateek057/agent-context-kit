@@ -104,18 +104,21 @@ check(all(not r["install"] for r in tools.values() if r["tier"] == "optional-man
 skill = (HERE.parent / "skills/modernprint/SKILL.md").read_text()
 refs = HERE.parent / "skills/modernprint/references"
 linked = [p for p in ("goals.md", "toolchain.md", "phase1-discovery.md", "phase2-recipes.md", "phase3-migration.md",
-                      "speckit-bridge.md", "generated-output.md") if f"references/{p}" in skill]
-check(len(linked) == 7 and all((refs / p).exists() for p in linked), "SKILL.md links every reference and they exist")
+                      "speckit-bridge.md", "generated-output.md", "arguments.md", "phase0-doctor.md",
+                      "phase1-procedure.md") if f"references/{p}" in skill]
+check(len(linked) == 10 and all((refs / p).exists() for p in linked), "SKILL.md links every reference and they exist")
 tmpl = {p.name for p in (refs / "templates").rglob("*") if p.is_file()}
 need = {"README.md", "01-capabilities.md", "02-requirements.md", "03-architecture-current.md", "04-architecture-target.md",
         "05-contracts-capture.md", "06-test-baseline.md", "07-risks.md", "08-migration-plan.md", "09-open-questions.md",
         "rules.yaml", "ADR-000-template.md", "10-tech-debt.md", "11-priorities.md", "12-learnings.md", "review-session.md"}
 check(need <= tmpl, f"templates present (missing: {sorted(need - tmpl) or 'none'})")
-check(len(skill.splitlines()) <= 250, f"SKILL.md length {len(skill.splitlines())} <= 250")
+check(len(skill.splitlines()) <= 250, f"SKILL.md length {len(skill.splitlines())} <= 250")  # budget: tests/budgets.json (K5)
+procedure = (refs / "phase1-procedure.md").read_text()
+check("references/templates/" in skill and "[templates/](templates/)" in procedure, "SKILL.md and phase1-procedure link the templates")
 for name in ("10-tech-debt.md", "11-priorities.md", "12-learnings.md", "review-session.md"):
     t = (refs / "templates" / name).read_text() if (refs / "templates" / name).exists() else ""
-    check(t.startswith("<!-- generated-by: modernprint <version>") and name in skill,
-          f"template {name}: provenance line, listed in SKILL.md")
+    check(t.startswith("<!-- generated-by: modernprint <version>") and name in procedure,
+          f"template {name}: provenance line, listed in the phase1-procedure output set")
 debt = (refs / "templates/10-tech-debt.md").read_text() if (refs / "templates/10-tech-debt.md").exists() else ""
 check(all(k in debt for k in ("TD-001", "Architecture", "Code", "Dependencies", "Tests", "Build", "Effort")), "10-tech-debt: categories and item fields")
 prio = (refs / "templates/11-priorities.md").read_text() if (refs / "templates/11-priorities.md").exists() else ""
@@ -140,7 +143,9 @@ arch = refs / "templates/architecture/ArchitectureRulesTest.java"
 au = arch.read_text() if arch.exists() else ""
 check(au.startswith("// generated-by: modernprint <version>") and all(k in au for k in ("freeze(", "@ArchIgnore", "@AnalyzeClasses", "AR-0")),
       "ArchUnit template: provenance, frozen current rules, ignored target rule")
-check(all(k in skill for k in ("--arch-detail", "big-picture", "--arch-rules")), "SKILL.md: arch flags documented")
+arguments = (refs / "arguments.md").read_text()
+check(all(k in skill for k in ("--arch-detail", "--arch-rules")) and all(k in arguments for k in ("`--arch-detail`", "`big-picture`", "`--arch-rules`")),
+      "SKILL.md names the arch flags; arguments.md documents them with the big-picture default")
 check(all(k in phase1 for k in ("--arch-detail overview", "--arch-rules", "freeze(")), "phase1-discovery: arch levels and rules")
 check("--arch-rules" in (refs / "phase2-recipes.md").read_text(), "phase2-recipes: slice 0 applies ArchUnit draft")
 props = refs / "templates/architecture/archunit.properties"
@@ -197,7 +202,7 @@ if shutil.which("git"):
         check(f2["status"] == "stale" and f2["commits_behind"] == 2 and f2["changed_files"] == [str(svc.relative_to(repo))],
               f"graph freshness: code commit after build -> stale {f2['status']}, {f2['changed_files']}")
 skill_text = (HERE.parent / "skills/modernprint/SKILL.md").read_text()
-check("--graph" in skill_text and "references/graph-input.md" in skill_text and (refs / "graph-input.md").exists(),
+check("--graph" in skill_text and "`--graph`" in arguments and "references/graph-input.md" in skill_text and (refs / "graph-input.md").exists(),
       "SKILL.md: --graph documented, graph-input reference present")
 check("## Graph facts (optional" in phase1 and "communities" in phase1.lower(), "phase1-discovery: graph facts section")
 
