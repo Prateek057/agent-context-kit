@@ -40,6 +40,20 @@ For each patch record: files changed, lines added and removed, which recipe made
 tables), and what still does not compile or is not covered (residue). If a dry run fails, record the error in
 `07-risks.md` and continue with the next slice.
 
+## Pitfalls seen in the pilot
+
+- **Recipe IDs change between releases.** Check every recipe with `rewrite:discover` before the dry run. If one
+  is missing, record it in `07-risks.md` and use the replacement the discover output lists.
+- **Recipes can edit tests.** `UpgradeToJava21` rewrites test assertions (`get(0)` → `getFirst()`). That
+  breaks gate 1. In the slice plan, either drop the `src/test/**` hunks from the patch, or name the rewrite in
+  the slice ADR.
+- **Maven recipes only partly update a second build file.** If the repo has both `pom.xml` and `build.gradle`,
+  the Maven run may change the Gradle wrapper and `sourceCompatibility` but not Gradle dependencies. Record
+  this as residue, and ask in open questions which build is maintained.
+- **Whole-tree linters scan `<out>/`.** Checks such as nohttp, license headers or Spotless may fail `validate`
+  on the reports and patches. Run the dry runs with those checks skipped (for example `-Dcheckstyle.skip=true`),
+  and propose a suppression for `<out>/` in slice 0.
+
 ## Reports
 
 | Report | Command | Goal |
