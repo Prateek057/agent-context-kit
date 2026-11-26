@@ -42,8 +42,9 @@ for heading in ("## Modes", "## Sources and precedence", "## Sparse-repo check",
                 "## Undecided list", "## Rules"):
     check(heading in dec, f"decisions.md has section '{heading}'")
 order = ["Accepted ADRs", "`architecture.md`", "Specs and contracts", "Tech-debt items", "Enforced tooling config"]
-pos = [dec.find(s) for s in order]
-check(all(p >= 0 for p in pos) and pos == sorted(pos), "decisions.md: precedence order ADR > architecture > specs > tech debt > tooling")
+sources = dec.split("## Sources and precedence", 1)[-1].split("\n## ", 1)[0]
+check("generated-output.md#4-evidence-labels" in sources and "Accepted ADRs" not in dec,
+      "decisions.md: precedence order linked to the shared doc, not restated")
 shared_pos = [shared.find(s) for s in order]
 check(all(p >= 0 for p in shared_pos) and shared_pos == sorted(shared_pos), "shared doc: same precedence order")
 check(re.search(r"`proposed` is never decided", dec), "decisions.md: proposed ADRs never treated as decided")

@@ -118,9 +118,7 @@ Prerequisites: common only; a CI system for the gate.
 
 ### Phase 5: Evolve (Java/Kotlin modernization)
 
-> [!NOTE]
-> modernprint supports **Java and Kotlin (JVM) repositories only** for now. Support for other languages (for example .NET, Python, JavaScript/TypeScript) is planned and will be added later.
-
+modernprint is Java/Kotlin only for now; planned languages: [modernprint/README.md](modernprint/README.md).
 
 Prerequisites: see the modernprint row above. Run Phase 0 first; it tells you exactly what is missing.
 

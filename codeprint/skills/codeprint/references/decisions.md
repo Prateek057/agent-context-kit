@@ -13,21 +13,16 @@ legacy. Nothing is invented to fill gaps.
 | `from-decisions` | greenfield (sparse repo), or the user asks | decision documents and named reference examples |
 | `with-decisions` | default whenever decision documents exist | code counts, then checked against decisions in phase 4b |
 
-Default (no `--mode` given): `with-decisions` if any decision source below exists, else `observe`. If the repo is
+Default (no `--mode` given): `with-decisions` if any decision source (see "Sources and precedence") exists, else `observe`. If the repo is
 sparse (see below) and decision documents exist, suggest `from-decisions`. Without decision documents the output is
 the same as codeprint 2.0.
 
 ## Sources and precedence
 
-Check these in phase 1 and record what you found. A higher source wins when two disagree.
-
-1. Accepted ADRs (`adr/`, `decisions/`, `docs/adr/`, `modernization/adr/`, status accepted).
-2. `architecture.md` (and `modernization/04-architecture-target.md` once Phase 1 is approved).
-3. Specs and contracts: link only, never copy values.
-4. Tech-debt items (`modernization/10-tech-debt.md`) and "Boundaries to keep" (AR-IDs). These only mark code as
-   legacy; they don't define a convention by themselves.
-5. Enforced tooling config (ArchUnit rules, Checkstyle, detekt, ktlint, Spotless, ESLint and similar). It counts as
-   decided because the build enforces it. Config that exists but is not run by the build is only a hint.
+Check the decision sources in phase 1 and record what you found. The list of sources and their precedence order
+(a higher source wins when two disagree) is defined once in
+[generated-output.md §4](generated-output.md#4-evidence-labels), "Decision sources, in precedence order". Follow
+it; do not restate it here.
 
 Status rules:
 - An ADR with status `proposed` is never decided. Show it as a proposed target: `(proposed: ADR-005)`.

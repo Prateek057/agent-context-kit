@@ -84,8 +84,7 @@ The kit combines known practices. It does not invent a new process.
 | [infraprint](./infraprint/) | Samples the infrastructure and deploy code and writes a draft *infra conventions* skill. It never applies changes. | `<skills dir>/infra-patterns/`, `use-infra-patterns/` |
 | [modernprint](./modernprint/) | **Java/Kotlin only for now; other languages later.** Modernization in phases: tool vetting (doctor), discovery drafts that keep business intent (REQ-IDs, rules, slice plan), OpenRewrite dry runs, and a guarded slice migration behind test gates. | `modernization/` (drafts), local branch in Phase 3 |
 
-> [!NOTE]
-> modernprint supports **Java and Kotlin (JVM) repositories only** for now. Support for other languages (for example .NET, Python, JavaScript/TypeScript) is planned and will be added later.
+Language support for modernprint (Java/Kotlin only for now) is stated once, in [modernprint/README.md](modernprint/README.md).
 
 The skills dir is `.claude/skills/` on Claude Code, `.gemini/skills/` on Gemini CLI and `.agents/skills/` everywhere else.
 

@@ -46,11 +46,11 @@ Every convention, rule, pitfall and anti-pattern ends with one label:
 - Labels can combine: `(observed 9/12, decided: ADR-003)`.
 
 Decision sources, in precedence order (a higher source wins when two disagree):
-1. Accepted ADRs (`adr/`, `decisions/`, `modernization/adr/`, status accepted).
+1. Accepted ADRs (`adr/`, `decisions/`, `docs/adr/`, `modernization/adr/`, status accepted).
 2. `architecture.md` (and `modernization/04-architecture-target.md` once approved).
 3. Specs and contracts: link only, never copy values.
 4. Tech-debt items (`modernization/10-tech-debt.md`) and "Boundaries to keep" (AR-IDs). These only mark code as legacy; they don't define a convention by themselves.
-5. Enforced tooling config (ArchUnit rules, Checkstyle, detekt, ktlint, Spotless, ESLint and similar). It counts as decided because the build enforces it.
+5. Enforced tooling config (ArchUnit rules, Checkstyle, detekt, ktlint, Spotless, ESLint and similar). It counts as decided because the build enforces it. Config that exists but is not run by the build is only a hint.
 
 ADRs with status `proposed` are never decided. Superseded or rejected ADRs are ignored.
 

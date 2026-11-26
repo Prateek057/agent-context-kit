@@ -73,6 +73,9 @@ python3 skills/modernprint/scripts/inventory.py --root /path/to/repo --format md
 python3 skills/modernprint/scripts/doctor.py --root /path/to/repo --target-java 21
 ```
 
+Phase 3 needs `--slice <id>`, an approved slice ID from `08-migration-plan.md`; without it Phase 3 refuses.
+`--out <dir>` changes the output folder (default `modernization/`).
+
 ## How it fits the kit
 
 - Run `blueprint` first. modernprint reuses contextprint, codeprint, testprint and infraprint output and does
