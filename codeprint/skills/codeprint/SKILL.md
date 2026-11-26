@@ -29,6 +29,7 @@ Read `references/generated-output.md`. It defines where to write, the provenance
 | Argument | Values | Default |
 |---|---|---|
 | `--mode` | `observe`, `from-decisions`, `with-decisions` | `with-decisions` if decision documents exist, else `observe` |
+| `--graph` | a graphify output dir or `none`; optional evidence for canonical files and call chains (`references/graph-input.md`) | auto-detect `./graphify-out` |
 
 Modes, decision sources and their precedence are in `references/decisions.md`. Without decision documents the
 output is the same as in earlier versions.

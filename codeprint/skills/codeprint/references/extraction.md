@@ -13,6 +13,12 @@ Turn a few representative files per subtype into conventions with evidence count
    `grep -l "return Result" handlers/ | wc -l` vs the subtype's file count. Record `n/m`.
 5. Keep candidates seen in most files. One-off variants are noted as variants or dropped.
 6. Pick one canonical file: the clearest complete example.
+7. **Optional graph** (only if a graphify output exists, see [graph-input.md](graph-input.md)): among the
+   canonical candidates, prefer the one more other files use (inbound files from the graph). A hub shows coupling,
+   not quality, so the clearest example still wins a tie. For one pattern per subtype, take the call chain from
+   `graphify path "<entry>" "<repository>"` or `graphify explain "<class>"` instead of reading more files, and cite
+   `source_file:Lnn`. Label EXTRACTED as observed, INFERRED as inferred, and add the graph provenance suffix.
+   Counts (`n/m`) still come from search over the files, not from the graph.
 
 ## What to look for
 

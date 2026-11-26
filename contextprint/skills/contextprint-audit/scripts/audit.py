@@ -27,13 +27,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 SKIP_DIRS = {
     ".git", "node_modules", ".venv", "venv", "env", "__pycache__", "dist", "build",
     "target", ".next", ".nuxt", ".idea", ".vscode", "vendor", ".tox", ".mypy_cache",
     ".pytest_cache", "coverage", ".gradle", "out", "bin", "obj", ".terraform",
-    ".contextprint",
+    ".contextprint", "graphify-out",
 }
 KEEP_DOT_DIRS = {".github", ".gitlab", ".circleci", ".agents", ".agent", ".gemini", ".buildkite", ".claude"}
 # Inside .claude/ only the project skills are scanned (settings, commands and local files are not context docs).
@@ -485,6 +485,7 @@ def check_agents(root, found, rep, files):
         fileset = set(files)
         missing = sorted({l for l in LINK_RE.findall(text)
                           if "<" not in l and "*" not in l
+                          and not l.lstrip("./").startswith("graphify-out/")  # optional, generated, not scanned
                           and l.lstrip("./") not in fileset
                           and (Path(rel).parent / l).as_posix().lstrip("./") not in fileset
                           and not any(f.endswith("/" + l.lstrip("./")) for f in fileset)})
@@ -653,6 +654,62 @@ def check_big_docs(root, files, found, rep):
 
 # ---------------------------------------------------------------- orchestration
 
+def _git(root, *args):
+    try:
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def check_graph(root, agents_text):
+    """Optional graphify knowledge graph (graphify-out/). Reported apart from the artifacts: no score impact."""
+    gdir = Path(root) / "graphify-out"
+    gj = gdir / "graph.json"
+    if not gj.is_file():
+        return {"present": False, "status": "optional"}
+    try:
+        data = json.loads(gj.read_text(errors="replace"))
+    except (OSError, ValueError):
+        data = {}
+    out = {"present": True, "status": "optional", "dir": "graphify-out", "size_kb": round(gj.stat().st_size / 1024, 1),
+           "nodes": len(data.get("nodes", [])), "built_at_commit": data.get("built_at_commit"), "notes": []}
+    commit, head = out["built_at_commit"], _git(root, "rev-parse", "HEAD")
+    fresh = {"method": "unknown", "status": "unknown"}
+    if commit and head:
+        changed = git_changed_since(root, commit)
+        if head.startswith(commit) or commit.startswith(head):
+            fresh = {"method": "commit", "status": "fresh", "commits_behind": 0}
+        elif changed is not None:
+            code = [f for f in changed if not f.startswith(("graphify-out/", "docs/")) and not f.endswith((".md", ".json"))]
+            n = _git(root, "rev-list", "--count", f"{commit}..HEAD")
+            fresh = {"method": "commit", "status": "stale" if code else "fresh",
+                     "commits_behind": int(n) if n and n.isdigit() else None, "changed_files": len(code)}
+    else:
+        fresh = {"method": "mtime (inferred)", "status": "unknown"}
+    out["freshness"] = fresh
+    attrs = read(root, ".gitattributes") if (Path(root) / ".gitattributes").is_file() else ""
+    out["routed"] = bool(re.search(r"graphify", agents_text or "", re.I))
+    out["graph_json_committed"] = bool(_git(root, "ls-files", "graphify-out/graph.json"))
+    out["report_committed"] = bool(_git(root, "ls-files", "graphify-out/GRAPH_REPORT.md"))
+    out["merge_driver"] = any(l.split()[0].endswith("graph.json") and "merge=graphify" in l
+                              for l in attrs.splitlines() if l.strip() and not l.lstrip().startswith("#"))
+    out["always_on_rule"] = (Path(root) / ".agents/rules/graphify.md").is_file()
+    note = lambda sev, msg: out["notes"].append({"severity": sev, "message": msg})
+    if out["graph_json_committed"] and not out["merge_driver"]:
+        note("warn", "graphify-out/graph.json is committed without a merge driver; it causes merge conflicts. "
+                     "Prefer not committing it, or add `graphify-out/graph.json merge=graphify` to .gitattributes.")
+    if fresh["status"] == "stale":
+        note("warn", f"Graph is stale ({fresh.get('commits_behind')} commits, {fresh.get('changed_files')} code files "
+                     "changed since it was built). Run `graphify update .` before agents rely on it.")
+    if not out["routed"]:
+        note("info", "AGENTS.md does not mention the graph; agents will not know it exists (one route line is enough).")
+    if out["always_on_rule"]:
+        note("info", ".agents/rules/graphify.md is an always-on rule (about 250 tokens per session); "
+                     "a route line in AGENTS.md is the cheaper alternative.")
+    return out
+
+
 def audit(root, cfg):
     req_re = re.compile(cfg.get("req_id_pattern", DEFAULT_REQ_ID), re.I)
     files = walk(root, cfg.get("ignore", []))
@@ -722,10 +779,12 @@ def audit(root, cfg):
             continue
     score -= sum(4 for f in rep.findings if f["severity"] == "error" and f["artifact"] not in na)
     score -= sum(1 for f in rep.findings if f["severity"] == "warn" and f["artifact"] not in na)
+    agents_root = [r for r in found["agents_md"] if "/" not in r] or found["agents_md"][:1]
+    graph = check_graph(root, "\n".join(read(root, r) for r in agents_root))
     return {
         "tool": "contextprint-audit", "version": VERSION, "root": str(root),
         "score": max(score, 0), "statuses": statuses, "findings": rep.findings, "traceability": trace,
-        "specs_with_dsl": specs_with_dsl, "files_scanned": len(files),
+        "specs_with_dsl": specs_with_dsl, "files_scanned": len(files), "graph": graph,
     }
 
 
@@ -789,6 +848,19 @@ def render_md(result):
                 out.append(f"  - L{no} “{ph}”: `{line.replace('`', '')}`")
             if f["fix"]:
                 out.append(f"  - Fix: {f['fix']}")
+        out.append("")
+    g = result.get("graph") or {}
+    if g.get("present"):
+        f = g["freshness"]
+        yn = lambda b: "yes" if b else "no"
+        out += ["## Optional: code knowledge graph (graphify)", "",
+                "Not scored. The graph says what the code is (and may be stale); the artifacts above say what it should be.", "",
+                f"- `graphify-out/graph.json`: {g['size_kb']} KB, {g['nodes']} nodes; freshness: **{f['status']}** ({f['method']}"
+                + (f", {f['commits_behind']} commits behind" if f.get("commits_behind") else "") + ")",
+                f"- Routed from AGENTS.md: {yn(g['routed'])} · graph.json committed: {yn(g['graph_json_committed'])} · "
+                f"merge driver: {yn(g['merge_driver'])} · GRAPH_REPORT.md committed: {yn(g['report_committed'])} · "
+                f"always-on rule: {yn(g['always_on_rule'])}"]
+        out += [f"- {SEV_ICON[n['severity']]} {n['message']}" for n in g["notes"]]
         out.append("")
     out += ["## Next steps", "",
             "- Agent quality review: what-not-how, example/rule agreement, invented rules (see `references/review-checklist.md`).",

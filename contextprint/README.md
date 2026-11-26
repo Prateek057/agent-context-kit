@@ -17,6 +17,10 @@ Plus cross-checks: REQ-ID traceability (requirements → specs → contracts →
 constants across docs, vague phrases, deliberation in specs, filler in AGENTS.md, broken routes,
 unfilled templates. Full model: `skills/contextprint-audit/references/artifact-model.md`.
 
+New in 1.2.0: if an optional [graphify](https://github.com/safishamsi/graphify) graph (`graphify-out/`) exists, the
+report adds an unscored section: freshness against the commit it was built at, whether AGENTS.md routes to it,
+and whether `graph.json` is committed without a merge driver. Without a graph, the report is unchanged.
+
 ## Install
 
 Quick install (all detected hosts, via symlinks), from the toolkit root: `./install.sh install --tools contextprint` (`status`, `uninstall`).

@@ -68,6 +68,7 @@ From the toolkit root: `./install.sh --target <claude|antigravity|gemini|codex|a
 "Refresh the patterns skill"
 "Run codeprint --mode from-decisions"      (greenfield: build from ADRs and architecture.md)
 "Run codeprint --mode observe"             (ignore decision documents)
+"Run codeprint --graph graphify-out"       (optional: graphify graph as evidence for canonical files)
 ```
 
 Optional in Claude Code: if the Workflow tool is available, `workflows/codeprint.js` runs the same phases with

@@ -13,7 +13,7 @@ Per `generated-output.md` §1, e.g. `.claude/skills/patterns/SKILL.md` or `.agen
 name: patterns
 description: How application code is written in <repo-name> (naming, structure, errors, logging, wiring per code type), with canonical files to copy from. Use when writing, changing or reviewing application code. Tests and infrastructure have their own skills.
 ---
-<!-- generated-by: codeprint 2.1.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+<!-- generated-by: codeprint 2.2.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
 
 # <Repo name>: application-code conventions
 

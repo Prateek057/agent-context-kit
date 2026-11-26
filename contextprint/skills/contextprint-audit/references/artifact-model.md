@@ -30,6 +30,10 @@ the scanner (`scripts/audit.py`), the audit skill, the scaffold skill and the wr
 | 10 | `changelog` | Keeping it true | `CHANGELOG.md` | Notes when a spec was wrong and was fixed | Dev | Recommended |
 | 11 | `conventions` | Conventions | `<skills dir>/{patterns,test-patterns,infra-patterns}/SKILL.md` (+ `use-*` executors) | How code is written today, each rule labelled `(observed n/m)` or `(inferred)`; links to contracts instead of copying values; routed from AGENTS.md; provenance line for staleness | codeprint / testprint / infraprint draft, Dev reviews | Optional (checked only if present) |
 
+Not an artifact: an optional code knowledge graph (`graphify-out/`, see [graph-input.md](graph-input.md)) is reported
+apart from the table, with no score impact. It describes what the code is and may be stale; the artifacts above say what
+it should be.
+
 ## Routing (what `AGENTS.md` must say)
 
 | Task | Start from | Then |

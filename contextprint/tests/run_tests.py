@@ -88,5 +88,35 @@ with tempfile.TemporaryDirectory() as tmp:
     ok &= check(any("Template not filled in" in f["message"] for f in sc["findings"]), "audit: unfilled templates flagged")
     ok &= check(sc["statuses"]["spec"]["status"] == "PARTIAL", "audit: unfilled spec template is PARTIAL")
 
+# 1.2.0: optional graphify graph, reported apart from the artifacts (no score impact)
+ok &= check(good.get("graph", {}).get("present") is False and "graphify" not in run(AUDIT, "--root", HERE / "fixtures" / "good").stdout,
+            "graph: absent in good fixture, no report section")
+with tempfile.TemporaryDirectory() as tmp:
+    t = Path(tmp)
+    git = lambda *a: subprocess.run(["git", "-C", tmp, *a], capture_output=True, text=True)
+    commit = lambda m: git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qam", m)
+    (t / "AGENTS.md").write_text("# AGENTS.md\n\n- Code structure: ``graphify-out/GRAPH_REPORT.md`` (what is; may be stale)\n")
+    (t / "app.py").write_text("x = 1\n")
+    (t / "graphify-out").mkdir()
+    (t / "graphify-out/graph.json").write_text('{"nodes": [], "links": []}')
+    git("init", "-q"); git("add", "-A"); commit("init")
+    head = git("rev-parse", "HEAD").stdout.strip()
+    (t / "graphify-out/graph.json").write_text(json.dumps({"nodes": [{"id": "a"}], "links": [], "built_at_commit": head}))
+    commit("graph")
+    before = audit_json(tmp)
+    g = before["graph"]
+    ok &= check(g["present"] and g["routed"] and g["graph_json_committed"] and not g["merge_driver"]
+                and g["freshness"]["status"] == "fresh", f"graph: present, routed, committed, fresh {g['freshness']}")
+    ok &= check(any("merge driver" in n["message"] and n["severity"] == "warn" for n in g["notes"]),
+                "graph: committed graph.json without merge driver warned")
+    ok &= check(not any("graphify-out" in f["message"] for f in before["findings"]), "graph: not an artifact finding, route not broken")
+    (t / "app.py").write_text("x = 2\n")
+    commit("code change")
+    after = audit_json(tmp)
+    ok &= check(after["graph"]["freshness"]["status"] == "stale" and after["score"] == before["score"],
+                f"graph: stale after code commit, score unchanged {after['graph']['freshness']}")
+    md = run(AUDIT, "--root", tmp).stdout
+    ok &= check("## Optional: code knowledge graph (graphify)" in md and "stale" in md, "graph: md section rendered")
+
 print("\nALL PASSED" if ok else "\nSOME TESTS FAILED")
 sys.exit(0 if ok else 1)

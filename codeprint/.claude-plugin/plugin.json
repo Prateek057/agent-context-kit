@@ -1,5 +1,5 @@
 {
   "name": "codeprint",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Generate draft application-code conventions skills (patterns + use-patterns) for a repository."
 }

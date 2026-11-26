@@ -2,7 +2,7 @@
 // Same phases and output rules as skills/codeprint/SKILL.md; adds per-phase model tiers and budget checks.
 export const meta = {
   name: 'codeprint',
-  version: '2.1.0',
+  version: '2.2.0',
   description: 'Application-code conventions → draft patterns + use-patterns skills (tests: testprint, infra: infraprint)',
   phases: [
     { title: 'Detect', detail: 'Topology, languages, code subtypes, context docs, output location' },
@@ -13,7 +13,7 @@ export const meta = {
 }
 
 const RULES = `Output rules (from codeprint's references/generated-output.md):
-- Frontmatter: only name + description. First line after it: <!-- generated-by: codeprint 2.1.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+- Frontmatter: only name + description. First line after it: <!-- generated-by: codeprint 2.2.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
 - Every convention ends with (observed n/m) or (inferred). Anti-patterns only with counts, e.g. (observed A 8/8, B 0/8).
 - Decision labels: (decided: ADR-007) or (decided: architecture.md#errors) only with a link to a document that says it; (proposed: ADR-005) for ADRs with status proposed, never shown as decided; (legacy: TD-012, ADR-007) for observed code that conflicts with a decision or tech-debt item. Labels can combine: (observed 9/12, decided: ADR-003).
 - Never invent a convention, a reference example or a quality judgment that no source supports. Never write ADRs.

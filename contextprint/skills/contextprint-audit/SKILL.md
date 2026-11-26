@@ -32,6 +32,8 @@ python3 "$SKILL_DIR/scripts/audit.py" --root . \
   `ignore` (globs), `not_applicable` (artifact IDs), `req_id_pattern` (regex). Ask the user
   before marking a required artifact `not_applicable`.
 - Verify: `.contextprint/report.md` exists and its table lists all 11 artifacts (`conventions` shows N/A when the repo has none).
+- Optional graph: if `graphify-out/graph.json` exists, the report adds an unscored section (freshness, AGENTS.md route,
+  committed without merge driver). Rules: [references/graph-input.md](references/graph-input.md). Never install graphify.
 
 ## Step 2: Quality review (judgement)
 
