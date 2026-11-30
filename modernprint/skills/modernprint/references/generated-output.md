@@ -22,11 +22,12 @@ Only standard fields: `name` and `description`. The description says what the sk
 ## 3. Provenance line (first line after the frontmatter)
 
 ```markdown
-<!-- generated-by: <tool> <version> | commit: <git rev-parse --short HEAD, or none> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+<!-- generated-by: <tool> <version> | commit: <git rev-parse --short HEAD, or none> | date: <YYYY-MM-DD> | sampled: <n> files (sample: <level>) | status: draft, review before relying on it -->
 ```
 
 Tools (contextprint, blueprint) use this line to detect stale output: if files under the sampled paths changed
-after `commit`, the skill should be regenerated.
+after `commit`, the skill should be regenerated. `(sample: <level>)` records the `--sample` level (rules in the
+tool's `references/sampling.md`); a line without it, from older output, means `standard`.
 
 ## 4. Evidence labels
 

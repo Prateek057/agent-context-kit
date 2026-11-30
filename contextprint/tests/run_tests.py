@@ -75,6 +75,13 @@ with tempfile.TemporaryDirectory() as tmp:
     ok &= check("Restates contract values (MAX_RETRIES)" in msgs, "conventions: restated contract value flagged")
     ok &= check("Not routed from AGENTS.md" in msgs, "conventions: missing AGENTS.md route flagged")
     ok &= check("Possibly stale: 1 code file" in msgs, "conventions: stale since provenance commit flagged")
+    ok &= check("(sample: standard)" in msgs, "conventions: provenance without (sample: ...) read as standard")
+    text = (sk / "SKILL.md").read_text().replace("sampled: 1 files |", "sampled: 1 files (sample: 10%) |")
+    (sk / "SKILL.md").write_text(text)
+    git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qam", "resample")
+    msgs = " ".join(f["message"] for f in audit_json(tmp)["findings"] if f["artifact"] == "conventions")
+    ok &= check("(sample: 10%)" in msgs and "Possibly stale: 1 code file" in msgs,
+                "conventions: (sample: <level>) suffix parsed, commit still read (1.3.0)")
 
 with tempfile.TemporaryDirectory() as tmp:
     dry = run(SCAFFOLD, "--root", tmp)

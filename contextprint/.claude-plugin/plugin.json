@@ -1,5 +1,5 @@
 {
   "name": "contextprint",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Audit, scaffold and write context-layer artifacts (requirements, specs, contracts, AGENTS.md, CI)."
 }

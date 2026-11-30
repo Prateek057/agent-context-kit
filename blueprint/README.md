@@ -9,6 +9,10 @@ Runs the print tools as one job and keeps their output consistent.
 
 **Refresh mode** re-runs only the tools whose files (code, tests or infra) changed since the commit in their provenance line.
 
+`--sample quick|standard|thorough|<N>%` is passed unchanged to codeprint, testprint and infraprint (default `standard`;
+levels in [_shared/sampling.md](../_shared/sampling.md)). `plan.py` reports the level recorded in each tool's
+provenance line (`sampled: <n> files (sample: <level>)`; older lines without it mean `standard`), so a refresh can reuse it.
+
 ```bash
 python3 skills/blueprint/scripts/plan.py --root /path/to/repo          # markdown
 python3 skills/blueprint/scripts/plan.py --root /path/to/repo --format json

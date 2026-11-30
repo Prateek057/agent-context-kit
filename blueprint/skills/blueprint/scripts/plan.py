@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "env", "__pycache__", "dist", "build", "target",
              ".next", ".nuxt", ".idea", ".vscode", "vendor", ".tox", ".mypy_cache", ".pytest_cache",
              "coverage", ".gradle", "out", "bin", "obj", ".terraform", ".contextprint"}
@@ -95,7 +95,9 @@ def provenance(path):
     if not m:
         return None
     c = re.search(r"commit:\s*([0-9a-f]{6,40}|none)", m.group(3), re.I)
-    return {"tool": m.group(1), "version": m.group(2), "commit": c.group(1) if c else None}
+    s = re.search(r"sampled:[^|]*?\(sample:\s*([\w%-]+)\s*\)", m.group(3), re.I)  # no suffix (older output) = standard
+    return {"tool": m.group(1), "version": m.group(2), "commit": c.group(1) if c else None,
+            "sample": s.group(1) if s else "standard"}
 
 
 def plan(root):
@@ -144,7 +146,9 @@ def plan(root):
                     changed += [f for f in out.split() if domain(f) == g["domain"]]
                 changed = sorted(set(changed))
                 status = status or ("refresh" if changed else "ok")
+        samples = sorted({s["provenance"]["sample"] for s in mine if s["provenance"]})
         tools[tool] = {"applies": applies, "files": counts[g["domain"]], "status": status,
+                       "sample": samples[0] if len(samples) == 1 else ("standard" if not samples else samples),
                        "skills": mine, "changed_since": changed[:50]}
         for s in mine:
             if agents_text and not s["routed"]:
@@ -159,11 +163,12 @@ def render_md(p):
            f"Repository: `{p['root']}` · HEAD: `{p['head'] or 'not a git repo'}` · AGENTS.md: "
            f"{'yes' if p['agents_md'] else 'no'}", "",
            f"Files by kind: code {p['counts']['code']}, tests {p['counts']['tests']}, infra {p['counts']['infra']}", "",
-           "| Tool | Applies | Status | Existing skills | Changed since |", "|---|---|---|---|---|"]
+           "| Tool | Applies | Status | Sample | Existing skills | Changed since |", "|---|---|---|---|---|---|"]
     for tool, t in p["tools"].items():
         sk = ", ".join(f"`{s['path']}`" for s in t["skills"]) or "—"
         ch = f"{len(t['changed_since'])} file(s)" if t["changed_since"] else "—"
-        out.append(f"| {tool} | {'yes' if t['applies'] else 'no'} ({t['files']}) | **{t['status']}** | {sk} | {ch} |")
+        smp = t["sample"] if isinstance(t["sample"], str) else ", ".join(t["sample"])
+        out.append(f"| {tool} | {'yes' if t['applies'] else 'no'} ({t['files']}) | **{t['status']}** | {smp} | {sk} | {ch} |")
     if p["warnings"]:
         out += ["", "## Warnings", ""] + [f"- {w}" for w in p["warnings"]]
     return "\n".join(out) + "\n"
