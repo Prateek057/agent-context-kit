@@ -16,6 +16,17 @@ legacy framework swaps (EJB, Struts, JSF, plain JAX-RS), monolith decomposition 
 
 Phase 3 is documented and guarded since 0.1.0. It runs only on a slice that you approved by ID.
 
+### New in 0.5.0: sample level
+
+`--sample quick|standard|thorough|<N>%` sets how much Phase 1 reads fully per capability (default `standard`,
+the earlier behaviour). Counts still come from search over all files, and the level is recorded in the
+provenance line. Same option as codeprint, testprint and infraprint:
+[sampling.md](skills/modernprint/references/sampling.md).
+
+```text
+/modernprint --phase 1 --sample quick
+```
+
 ### New in 0.4.0: optional code knowledge graph
 
 If a [graphify](https://github.com/safishamsi/graphify) output exists (`./graphify-out`, or `--graph <dir>`),

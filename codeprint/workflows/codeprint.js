@@ -2,7 +2,7 @@
 // Same phases and output rules as skills/codeprint/SKILL.md; adds per-phase model tiers and budget checks.
 export const meta = {
   name: 'codeprint',
-  version: '2.2.0',
+  version: '2.3.0',
   description: 'Application-code conventions → draft patterns + use-patterns skills (tests: testprint, infra: infraprint)',
   phases: [
     { title: 'Detect', detail: 'Topology, languages, code subtypes, context docs, output location' },
@@ -12,8 +12,26 @@ export const meta = {
   ],
 }
 
+// --sample quick | standard (default) | thorough | <N>%: files read fully per subtype and subtypes covered.
+// Levels: skills/codeprint/references/sampling.md. Counts (observed n/m) always search all files.
+const SAMPLE_TOP = { quick: 4, standard: 8, thorough: 12 }
+const SAMPLE_READS = { quick: 1, standard: 3, thorough: 5 }
+const rawSample = (typeof args !== 'undefined' && args && args.sample != null) ? String(args.sample).trim().toLowerCase() : 'standard'
+const pctMatch = /^(\d{1,3})%$/.exec(rawSample)
+const pct = pctMatch && +pctMatch[1] >= 1 && +pctMatch[1] <= 100 ? +pctMatch[1] : null
+const sample = rawSample in SAMPLE_TOP || pct ? rawSample : 'standard'
+if (sample !== rawSample) log(`--sample "${rawSample}" is not quick, standard, thorough or 1-100%; continuing with standard.`)
+const readsFor = n => pct ? Math.min(n || 2, Math.max(2, Math.min(15, Math.ceil(((n || 0) * pct) / 100))))
+  : Math.min(n || SAMPLE_READS[sample], SAMPLE_READS[sample])
+const pickKinds = kinds => {
+  const sorted = [...kinds].sort((a, b) => (b.fileCount || 0) - (a.fileCount || 0))
+  return pct ? sorted.filter(k => (k.fileCount || 0) >= 2) : sorted.slice(0, SAMPLE_TOP[sample])
+}
+const MAX_SAMPLE_PATHS = pct ? 15 : SAMPLE_READS[sample]
+const STOP_EARLY = 'Stop early: if 2 consecutive full reads add no new candidate convention, stop reading and say so.'
+
 const RULES = `Output rules (from codeprint's references/generated-output.md):
-- Frontmatter: only name + description. First line after it: <!-- generated-by: codeprint 2.2.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+- Frontmatter: only name + description. First line after it: <!-- generated-by: codeprint 2.3.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files (sample: ${sample}) | status: draft, review before relying on it -->
 - Every convention ends with (observed n/m) or (inferred). Anti-patterns only with counts, e.g. (observed A 8/8, B 0/8).
 - Decision labels: (decided: ADR-007) or (decided: architecture.md#errors) only with a link to a document that says it; (proposed: ADR-005) for ADRs with status proposed, never shown as decided; (legacy: TD-012, ADR-007) for observed code that conflicts with a decision or tech-debt item. Labels can combine: (observed 9/12, decided: ADR-003).
 - Never invent a convention, a reference example or a quality judgment that no source supports. Never write ADRs.
@@ -34,7 +52,7 @@ const detection = await agent(
   `Analyze this repository for APPLICATION CODE conventions only.
 1. Topology: monorepo (several packages/services with own build files), monolith (one deployable, layered dirs) or single service.
 2. Languages (with major version) and frameworks, per module.
-3. Code subtypes: handlers, controllers, endpoints, services, repositories, domain models, workers/consumers, middleware, validators, mappers, DTOs, events/commands/queries, adapters, config/startup. EXCLUDE tests and infrastructure (IaC, Docker, CI/CD). Give file counts and 2-3 sample paths with real logic.
+3. Code subtypes: handlers, controllers, endpoints, services, repositories, domain models, workers/consumers, middleware, validators, mappers, DTOs, events/commands/queries, adapters, config/startup. EXCLUDE tests and infrastructure (IaC, Docker, CI/CD). Give file counts (from glob/grep over all files) and up to ${MAX_SAMPLE_PATHS} sample paths with real logic, recent ones first.
 4. Context docs present: AGENTS.md, CLAUDE.md, GEMINI.md, REQUIREMENTS.md, specs/, contracts/, *.rules.yaml, openapi.*, *.schema.json, decisions/, adr/.
 4b. Decision sources, in precedence order: (1) ADRs in adr/, decisions/, docs/adr/, modernization/adr/ with their status (accepted, proposed, superseded, rejected; no status counts as proposed); (2) architecture.md, modernization/04-architecture-target.md; (3) specs and contracts; (4) modernization/10-tech-debt.md items and AR-IDs ("Boundaries to keep"); (5) enforced tooling config run by the build (ArchUnit, Checkstyle, detekt, ktlint, Spotless, ESLint). List paths and status only.
 5. Output dir: ".claude/skills" if .claude/ exists or this is Claude Code (default here), ".gemini/skills" if only .gemini/ exists, else ".agents/skills".
@@ -87,16 +105,16 @@ log(`Detected: ${detection.topology} | ${detection.languages.map(l => l.name).jo
 
 // Phase 4: extraction with counts
 phase('Extract')
-const topSubtypes = [...detection.subtypes].sort((a, b) => (b.fileCount || 0) - (a.fileCount || 0)).slice(0, 8)
+const topSubtypes = pickKinds(detection.subtypes)
 if (mode === 'from-decisions') log('[phase 4/6] Skipped extraction (from-decisions)')
-else log(`[phase 4/6] Extracting ${topSubtypes.length} subtypes (of ${detection.subtypes.length})`)
+else log(`[phase 4/6] Extracting ${topSubtypes.length} subtypes (of ${detection.subtypes.length}), sample: ${sample}`)
 
 const extractions = mode === 'from-decisions' ? [] : await pipeline(
   topSubtypes,
   s => agent(
     `Extract conventions for the "${s.name}" subtype (${s.fileCount || '?'} files under ${s.location}).
-Samples: ${s.sampleFiles.slice(0, 3).join(', ')}
-1. Read enough of each sample to see imports, constructor and one complete method (usually under 150 lines).
+Samples (read at most ${readsFor(s.fileCount)} fully, sample level ${sample}): ${s.sampleFiles.slice(0, readsFor(s.fileCount)).join(', ')}
+1. Read enough of each sample to see imports, constructor and one complete method (usually under 150 lines). ${STOP_EARLY}
 2. List candidate conventions: naming, structure/DI, signatures and return types, error handling, validation, logging, wiring/registration.
 3. COUNT each candidate across all files of the subtype with grep/glob (not by reading more files). Record n/m.
 4. Keep conventions seen in most files${mode === 'with-decisions' ? ', and keep minority variants with counts (phase 4b needs them)' : ''}. Pick one canonical file.
@@ -117,7 +135,7 @@ Samples: ${s.sampleFiles.slice(0, 3).join(', ')}
   )
 )
 const valid = extractions.filter(Boolean)
-log(`Extracted ${valid.length}/${topSubtypes.length} subtypes`)
+log(`Extracted ${valid.length}/${topSubtypes.length} subtypes (sample: ${sample}); skipped: ${detection.subtypes.filter(s => !topSubtypes.includes(s)).map(s => s.name).join(", ") || "none"}`)
 
 // Phase 4b: check against decisions (skipped in observe mode)
 let decisions = null
@@ -158,7 +176,7 @@ Read the decision documents (only the parts about code conventions). Precedence 
 
 // Phase 5-6: generation
 phase('Generate')
-const data = JSON.stringify({ mode, detection, extractions: valid, decisions })
+const data = JSON.stringify({ mode, sample, detection, extractions: valid, decisions })
 const lowBudget = budget.total && budget.remaining() < 20000
 if (lowBudget) log(`Budget low (${Math.round(budget.remaining() / 1000)}k). Writing the patterns skill only; run codeprint again for use-patterns.`)
 
@@ -194,5 +212,5 @@ Use the Write/Edit tools.`,
   )
 }
 
-log(`Done. Draft skills in ${outDir}/ (review before relying on them). Tests: testprint. Infra: infraprint. Missing requirements/specs/contracts/AGENTS.md: contextprint.`)
+log(`Done (sample: ${sample}). Draft skills in ${outDir}/ (review before relying on them). Tests: testprint. Infra: infraprint. Missing requirements/specs/contracts/AGENTS.md: contextprint.`)
 return { mode, detection, extractions: valid, decisions, patternsSkill, usePatternsSkill, outDir }

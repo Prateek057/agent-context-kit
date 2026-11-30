@@ -20,8 +20,8 @@ that modernprint does not support this stack yet, and suggest blueprint/contextp
 
 ## Arguments
 
-`--phase`, `--goal`, `--module`, `--slice`, `--target-java`, `--arch-detail`, `--arch-rules`, `--out`, `--graph`.
-Values, defaults and how `--goal auto` picks goals: read [references/arguments.md](references/arguments.md)
+`--phase`, `--goal`, `--module`, `--slice`, `--target-java`, `--arch-detail`, `--arch-rules`, `--out`, `--graph`,
+`--sample`. Values, defaults and how `--goal auto` picks goals: read [references/arguments.md](references/arguments.md)
 whenever the user passes a flag or asks what one does.
 
 ## Hard rules

@@ -2,7 +2,7 @@
 // Same phases and output rules as skills/testprint/SKILL.md.
 export const meta = {
   name: 'testprint',
-  version: '2.0.0',
+  version: '2.1.0',
   description: 'Analyze repository test patterns and generate test-patterns skill',
   phases: [
     { title: 'Detect', detail: 'Test frameworks, types, utilities' },
@@ -12,8 +12,26 @@ export const meta = {
   ],
 }
 
+// --sample quick | standard (default) | thorough | <N>%: files read fully per test type and test types covered.
+// Levels: skills/testprint/references/sampling.md. Counts (observed n/m) always search all files.
+const SAMPLE_TOP = { quick: 4, standard: 4, thorough: 6 }
+const SAMPLE_READS = { quick: 1, standard: 3, thorough: 5 }
+const rawSample = (typeof args !== 'undefined' && args && args.sample != null) ? String(args.sample).trim().toLowerCase() : 'standard'
+const pctMatch = /^(\d{1,3})%$/.exec(rawSample)
+const pct = pctMatch && +pctMatch[1] >= 1 && +pctMatch[1] <= 100 ? +pctMatch[1] : null
+const sample = rawSample in SAMPLE_TOP || pct ? rawSample : 'standard'
+if (sample !== rawSample) log(`--sample "${rawSample}" is not quick, standard, thorough or 1-100%; continuing with standard.`)
+const readsFor = n => pct ? Math.min(n || 2, Math.max(2, Math.min(15, Math.ceil(((n || 0) * pct) / 100))))
+  : Math.min(n || SAMPLE_READS[sample], SAMPLE_READS[sample])
+const pickKinds = kinds => {
+  const sorted = [...kinds].sort((a, b) => (b.fileCount || 0) - (a.fileCount || 0))
+  return pct ? sorted.filter(k => (k.fileCount || 0) >= 2) : sorted.slice(0, SAMPLE_TOP[sample])
+}
+const MAX_SAMPLE_PATHS = pct ? 15 : SAMPLE_READS[sample]
+const STOP_EARLY = 'Stop early: if 2 consecutive full reads add no new candidate convention, stop reading and say so.'
+
 const RULES = `Output rules (from references/generated-output.md):
-- Frontmatter: only name + description. First line after it: <!-- generated-by: testprint 2.0.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+- Frontmatter: only name + description. First line after it: <!-- generated-by: testprint 2.1.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files (sample: ${sample}) | status: draft, review before relying on it -->
 - Every convention, pitfall and anti-pattern ends with (observed n/m) or (inferred). Anti-patterns only with counts.
 - Conventions, not rules: never restate values (limits, timeouts, versions, thresholds, error codes) that live in requirements, specs, contracts or ADRs; link the file. Values only in code/config: link that file. Contradictions go under "## Open questions".
 - Plain concise language: bullets and short skeletons are fine; keep the reason for non-obvious rules; no telegraphic fragments or compression.
@@ -42,7 +60,7 @@ Do the following:
 9. Requirement traceability: if REQUIREMENTS.md (or numbered requirement IDs like REQ-001) exists, count how many test files cite an ID in a name, tag or docstring (n/m)
 
 ONLY look at test-related files. Ignore application code.
-Report file counts per test type, not file contents.
+Report file counts per test type (from glob/grep over all files), not file contents, and up to ${MAX_SAMPLE_PATHS} sample paths per type.
 ${OUT_DETECT}`,
   { label: 'detect:tests', phase: 'Detect', model: 'haiku', effort: 'low', schema: {
     type: 'object',
@@ -82,18 +100,18 @@ log(`Detected: ${detection.framework} | ${detection.testTypes.length} test types
 const lowBudget = budget.total && budget.remaining() < 20000
 if (lowBudget) log(`Budget low (${Math.round(budget.remaining() / 1000)}k). The executor skill will be skipped; run again for it.`)
 
-// Phase 2: Extract per test type with subtype splitting (max 4 types)
+// Phase 2: Extract per test type with subtype splitting (types and reads per the sample level)
 phase('Extract')
-log('Extracting test patterns from sample files + detecting subtypes.')
-
-const topTypes = detection.testTypes.slice(0, 4)
+const topTypes = pickKinds(detection.testTypes)
+const skippedTypes = detection.testTypes.filter(t => !topTypes.includes(t)).map(t => t.type)
+log(`Extracting ${topTypes.length} test types (sample: ${sample}); skipped: ${skippedTypes.join(', ') || 'none'}`)
 
 const extractionPrompts = topTypes.map(tt => ({
   type: tt.type,
   prompt: `Extract test patterns for "${tt.type}" tests.
-Sample files: ${tt.sampleFiles.slice(0, 3).join(', ')}
+Sample files (read at most ${readsFor(tt.fileCount)} fully, sample level ${sample}): ${tt.sampleFiles.slice(0, readsFor(tt.fileCount)).join(', ')}
 
-Read enough of each sample to see its structure and one complete unit (usually under 150 lines).
+Read enough of each sample to see its structure and one complete unit (usually under 150 lines). ${STOP_EARLY}
 COUNT each candidate convention across all files of this type with grep/glob (not by reading more files) and report n/m.
 Do not copy concrete values (versions, thresholds, limits); note the file that defines them.
 
@@ -223,7 +241,7 @@ log(`Pitfalls detected: ${pitfalls ? [
 phase('Generate')
 log('Generating test-patterns.md')
 
-const generateInput = JSON.stringify({ detection, subtypes: allSubtypes, pitfalls })
+const generateInput = JSON.stringify({ sample, detection, subtypes: allSubtypes, pitfalls })
 
 const testPatternsSkill = await agent(
   `Generate and WRITE a ${outDir}/test-patterns/SKILL.md file in the current repository.
@@ -311,7 +329,7 @@ IMPORTANT: Use the Write tool to save the file at ${outDir}/use-test-patterns/SK
   )
 }
 
-log(`Done. Draft skills in ${outDir}/ (review before relying on them). Code: codeprint. Tests: testprint. Infra: infraprint. Missing requirements/specs/contracts/AGENTS.md: contextprint.`)
+log(`Done (sample: ${sample}). Draft skills in ${outDir}/ (review before relying on them). Code: codeprint. Tests: testprint. Infra: infraprint. Missing requirements/specs/contracts/AGENTS.md: contextprint.`)
 
 return {
   outDir,

@@ -20,6 +20,12 @@ Requirements, specs, contracts, `AGENTS.md` → `contextprint`.
 Read `references/generated-output.md` (where to write, provenance line, evidence labels, conventions vs rules,
 style, routing, final message). Every phase follows it.
 
+## Arguments
+
+| Argument | Values | Default |
+|---|---|---|
+| `--sample` | `quick`, `standard`, `thorough` or `<N>%`. Sets how many `.tf`, Dockerfile, pipeline or manifest files per infra type are opened in full, and how many infra types; grep counts still cover everything (`references/sampling.md`) | `standard` |
+
 ## Phases
 
 Announce each phase as `[phase N/5] <name>`.
@@ -27,7 +33,7 @@ Announce each phase as `[phase N/5] <name>`.
 | # | Phase | What |
 |---|---|---|
 | 1 | Detect | IaC tool (`*.tf`, `cdk.json`, `Pulumi.yaml`, `*.bicep`), module structure, Dockerfiles, CI/CD (`.github/workflows/`, `.gitlab-ci.yml`, `Jenkinsfile`), deployment (K8s manifests, task definitions, serverless configs), environment strategy, secrets approach, context docs, output location, commit |
-| 2 | Extract | Per infra type (max 5), 2–3 samples each: naming, module/resource structure, variables, tagging, env overrides. Count each convention with grep: `(observed n/m)` |
+| 2 | Extract | Top infra types and samples per type per the sample level (default `standard`): naming, module/resource structure, variables, tagging, env overrides. Count each convention with grep: `(observed n/m)` |
 | 3 | Pitfalls | What breaks a first attempt (below) |
 | 4 | Write `infra-patterns/SKILL.md` | Overview · per-type conventions with one canonical file and a short skeleton · environment strategy · pitfalls · Avoid (max 5, counted only) · "New … → copy from" table · Open questions |
 | 5 | Write `use-infra-patterns/SKILL.md`, add route line, report | Defer to `AGENTS.md`; checkpoints Plan → Implement → Validate (real plan/lint/validate command, never apply); ask before shared modules, environment config, pipelines, secrets |
@@ -53,7 +59,7 @@ If the Workflow tool is available, `workflows/infraprint.js` runs the same phase
 
 | Mistake | Do this instead |
 |---|---|
-| Reading every `.tf` / manifest | 2–3 samples per type, then grep to count |
+| Reading every `.tf` / manifest | Samples per type per the sample level (default `standard`), then grep to count |
 | Missing environment differences | Detect and list per-environment overrides |
 | Treating all modules alike | Separate reusable modules from one-off stacks |
 | Copying versions or sizes into the skill | Link the file that defines them |

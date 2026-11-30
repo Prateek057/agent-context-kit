@@ -16,7 +16,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 SKIP_DIRS = {".git", "target", "build", "out", "bin", "node_modules", ".gradle", ".idea", ".mvn", ".contextprint",
              "modernization", ".agents", ".claude", ".gemini", ".specify", "graphify-out"}
 MAX_BYTES = 200_000

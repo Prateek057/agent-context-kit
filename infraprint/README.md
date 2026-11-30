@@ -14,7 +14,8 @@ Same output promises as [codeprint](../codeprint/README.md): evidence labels, li
 The output is a **draft**: review it before relying on it.
 
 - Install: `./install.sh --target <host> --tools infraprint` (toolkit root).
-- Use: "Run infraprint on this repo".
+- Use: "Run infraprint on this repo". `--sample quick|standard|thorough|<N>%` sets how many files per infra type are
+  read fully (default `standard`; counts always search all files): [sampling.md](skills/infraprint/references/sampling.md).
 - Optional in Claude Code: `workflows/infraprint.js` (same phases, per-phase model tiers).
 
-Layout: `skills/infraprint/SKILL.md` (+ `references/generated-output.md`), `workflows/infraprint.js`, manifests.
+Layout: `skills/infraprint/SKILL.md` (+ `references/generated-output.md`, `references/sampling.md`), `workflows/infraprint.js`, manifests.

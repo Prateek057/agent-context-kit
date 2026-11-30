@@ -3,14 +3,18 @@
 ## Purpose
 Turn a few representative files per subtype into conventions with evidence counts.
 
-## Procedure (per subtype, top 8 by file count; note any subtypes you skipped)
+## Procedure (per subtype, top subtypes by file count per the sample level; note any subtypes you skipped)
 
-1. Pick 2–3 samples: prefer files with real logic (validation + business logic + logging for handlers,
-   several methods for repositories), and recent ones (git date) over old ones.
+How many subtypes and how many files per subtype are read fully depends on `--sample` (default `standard`, the
+behaviour of earlier versions); the levels and the stop-early rule are in [sampling.md](sampling.md).
+
+1. Pick the samples (as many as the level allows): prefer files with real logic (validation + business logic +
+   logging for handlers, several methods for repositories), and recent ones (git date) over old ones.
 2. Read enough of each sample to see the imports, the constructor and one complete method (usually < 150 lines).
 3. Write down candidate conventions (table below).
 4. **Count** each candidate across the whole subtype with search instead of more reading, e.g.
-   `grep -l "return Result" handlers/ | wc -l` vs the subtype's file count. Record `n/m`.
+   `grep -l "return Result" handlers/ | wc -l` vs the subtype's file count. Record `n/m`. Counts cover all files
+   at every sample level.
 5. Keep candidates seen in most files. One-off variants are noted as variants or dropped.
 6. Pick one canonical file: the clearest complete example.
 7. **Optional graph** (only if a graphify output exists, see [graph-input.md](graph-input.md)): among the

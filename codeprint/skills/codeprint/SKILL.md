@@ -30,6 +30,7 @@ Read `references/generated-output.md`. It defines where to write, the provenance
 |---|---|---|
 | `--mode` | `observe`, `from-decisions`, `with-decisions` | `with-decisions` if decision documents exist, else `observe` |
 | `--graph` | a graphify output dir or `none`; optional evidence for canonical files and call chains (`references/graph-input.md`) | auto-detect `./graphify-out` |
+| `--sample` | `quick`, `standard`, `thorough` or `<N>%`: files read fully per subtype and subtypes covered; counts always search all files (`references/sampling.md`) | `standard` |
 
 Modes, decision sources and their precedence are in `references/decisions.md`. Without decision documents the
 output is the same as in earlier versions.
@@ -54,7 +55,7 @@ Sparse-repo check in phase 1: if most subtypes have fewer than about 3 files, re
 conventions". Suggest `--mode from-decisions` if decision documents exist, otherwise contextprint. Do not silently
 write a thin observed skill.
 
-Sampling budget (at most 8 subtypes, 2–3 files each, counts by search): `references/extraction.md`.
+Sampling budget (per the sample level, default `standard`; counts by search): `references/extraction.md`.
 
 Optional workflow mode (Claude Code): if the Workflow tool is available, `workflows/codeprint.js` runs the same
 phases with per-phase model tiers. The output rules are identical.
@@ -63,7 +64,7 @@ phases with per-phase model tiers. The output rules are identical.
 
 | Mistake | Do this instead |
 |---|---|
-| Reading every file | 2–3 samples per subtype, then grep to count |
+| Reading every file | Samples per subtype per the sample level (default `standard`), then grep to count |
 | Copying limits, codes or timeouts into the skill | Link to the contract or the code file that holds them |
 | "Anti-patterns" guessed from a single file | Only with counts, e.g. `(observed 8/8, B 0/8)` |
 | Telegraphic, compressed bullets | Short plain sentences; keep the reason for non-obvious rules |

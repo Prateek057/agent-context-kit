@@ -1,7 +1,7 @@
 {
   "name": "codeprint",
   "description": "Generate draft application-code conventions skills for any repository",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "owner": {
     "name": "prateekbagrecha"
   },
@@ -10,7 +10,7 @@
       "name": "codeprint",
       "displayName": "codeprint",
       "description": "Application-code conventions extractor: detects topology, languages and code subtypes, then writes draft patterns + use-patterns skills with evidence labels.",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "source": {
         "source": "github",
         "repo": "Prateek057/agent-context-kit",

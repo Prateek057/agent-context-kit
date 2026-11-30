@@ -13,7 +13,7 @@ Next to the patterns skill, e.g. `.claude/skills/use-patterns/SKILL.md` or `.age
 name: use-patterns
 description: Carries out a coding task in <repo-name> following the patterns skill, with plan, implement, wire and verify checkpoints. Use for new handlers, endpoints, services or other application code.
 ---
-<!-- generated-by: codeprint 2.2.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | status: draft, review before relying on it -->
+<!-- generated-by: codeprint 2.3.0 | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files (sample: <level>) | status: draft, review before relying on it -->
 
 # Use patterns: task executor
 

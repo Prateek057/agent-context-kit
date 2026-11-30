@@ -18,8 +18,9 @@ A migration may change the second and must keep the first.
 
 ## Sampling on large repos
 
-Do not read everything. For each capability read the entry point, the service it calls, and the tests. Stop
-when you can describe the process. Record how many entry points you read out of how many exist
+Do not read everything. How much you read per capability depends on `--sample` (default `standard`: the entry
+point, the service it calls, and the tests; stop when you can describe the process); the other levels are in
+[sampling.md](sampling.md). Record how many entry points you read out of how many exist
 (`observed n/m`). Capabilities you did not read are listed in `09-open-questions.md` as "not analysed".
 
 ## Capabilities and processes (01-capabilities.md)
@@ -151,8 +152,8 @@ Phase 1 never copies the file into `src/test`, and never adds the ArchUnit depen
 - Where the host supports subagents, give each one a module and the same templates, and keep its output to
   that module's folder. The main session merges: one `<out>/README.md` index, one `02-requirements.md` with
   unique REQ-IDs per area, one 07/09/10/11 with module tags.
-- Sample, do not read everything. Record observed n/m per module (entry points read of entry points found), and
-  list unread modules or capabilities as "not analysed" in 09.
+- Sample per the sample level (default `standard`), do not read everything. Record observed n/m per module
+  (entry points read of entry points found), and list unread modules or capabilities as "not analysed" in 09.
 
 ## Graph facts (optional, `--graph`)
 

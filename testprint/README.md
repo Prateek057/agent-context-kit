@@ -14,7 +14,8 @@ records how tests cite them, which matches what [contextprint](../contextprint/)
 The output is a **draft**: review it before relying on it.
 
 - Install: `./install.sh --target <host> --tools testprint` (toolkit root).
-- Use: "Run testprint on this repo".
+- Use: "Run testprint on this repo". `--sample quick|standard|thorough|<N>%` sets how many test files per type are
+  read fully (default `standard`; counts always search all files): [sampling.md](skills/testprint/references/sampling.md).
 - Optional in Claude Code: `workflows/testprint.js` (same phases, per-phase model tiers).
 
-Layout: `skills/testprint/SKILL.md` (+ `references/generated-output.md`), `workflows/testprint.js`, manifests.
+Layout: `skills/testprint/SKILL.md` (+ `references/generated-output.md`, `references/sampling.md`), `workflows/testprint.js`, manifests.

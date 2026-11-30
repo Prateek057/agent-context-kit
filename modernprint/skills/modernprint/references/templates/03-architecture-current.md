@@ -1,4 +1,4 @@
-<!-- generated-by: modernprint <version> | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files | arch-detail: <big-picture|overview> | status: draft, review before relying on it -->
+<!-- generated-by: modernprint <version> | commit: <sha> | date: <YYYY-MM-DD> | sampled: <n> files (sample: <level>) | arch-detail: <big-picture|overview> | status: draft, review before relying on it -->
 
 # Architecture: current
 

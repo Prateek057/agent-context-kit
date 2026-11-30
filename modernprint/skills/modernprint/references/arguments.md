@@ -15,6 +15,7 @@ source for modernprint flags and their defaults; the README and the cheat sheet 
 | `--arch-rules` | flag: also draft ArchUnit boundary rules in `<out>/architecture/` | off |
 | `--out` | output folder | `modernization/` |
 | `--graph` | a graphify output dir, or `none` (optional code knowledge graph, see [graph-input.md](graph-input.md)) | auto-detect `./graphify-out` |
+| `--sample` | `quick`, `standard`, `thorough` or `<N>%`: how much Phase 1 reads fully per capability; counts always search all files (see [sampling.md](sampling.md)) | `standard` |
 
 ## How `--goal auto` picks goals
 

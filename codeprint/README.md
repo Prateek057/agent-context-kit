@@ -69,7 +69,11 @@ From the toolkit root: `./install.sh --target <claude|antigravity|gemini|codex|a
 "Run codeprint --mode from-decisions"      (greenfield: build from ADRs and architecture.md)
 "Run codeprint --mode observe"             (ignore decision documents)
 "Run codeprint --graph graphify-out"       (optional: graphify graph as evidence for canonical files)
+"Run codeprint --sample quick"             (fewer full reads; also standard (default), thorough or 10%)
 ```
+
+`--sample` changes only how many files per subtype are read fully and how many subtypes are covered; counts
+always come from search over all files. Levels: [sampling.md](skills/codeprint/references/sampling.md).
 
 Optional in Claude Code: if the Workflow tool is available, `workflows/codeprint.js` runs the same phases with
 per-phase model tiers and budget checks.
@@ -82,6 +86,7 @@ codeprint/
 │   ├── SKILL.md                      entry point (portable)
 │   └── references/                   read per phase, not upfront
 │       ├── generated-output.md       shared output rules (copy of _shared/)
+│       ├── sampling.md               --sample levels (copy of _shared/)
 │       ├── topology.md  languages.md  subtypes.md  extraction.md
 │       ├── decisions.md              modes, decision sources, phase 4b, undecided list
 │       ├── output-format.md          patterns skill template

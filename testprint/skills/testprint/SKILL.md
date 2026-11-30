@@ -20,19 +20,23 @@ Requirements, specs, contracts, `AGENTS.md` → `contextprint`.
 Read `references/generated-output.md` (where to write, provenance line, evidence labels, conventions vs rules,
 style, routing, final message). Every phase follows it.
 
+## Arguments
+
+| Argument | Values | Default |
+|---|---|---|
+| `--sample` | `quick`, `standard`, `thorough` or `<N>%`: test files read fully per test type and test types covered; counts always search all files (`references/sampling.md`) | `standard` |
+
 ## Phases
 
-Announce each phase as `[phase N/5] <name>`.
+Announce each phase as `[phase N/5] <name>`. Optional (Claude Code): `workflows/testprint.js` runs the same phases.
 
 | # | Phase | What |
 |---|---|---|
 | 1 | Detect | Test directories, framework, assertion and mocking libraries, test-data approach, integration infrastructure, test types (unit / integration / e2e / contract), shared utilities, context docs, output location, commit |
-| 2 | Extract + split subtypes | Per test type (max 4), 2–3 samples each. Split into subtypes when styles differ (below). Count each convention with grep across the type: `(observed n/m)` |
+| 2 | Extract + split subtypes | Top test types and samples per type per the sample level (default `standard`); read setup and one complete test of each (usually under 150 lines). Split into subtypes when styles differ (below). Count each convention with grep across the type: `(observed n/m)` |
 | 3 | Pitfalls | What breaks a first attempt (below) |
 | 4 | Write `test-patterns/SKILL.md` | Required sections below |
 | 5 | Write `use-test-patterns/SKILL.md`, add route line, report | Required sections below |
-
-Read enough of each sample to see setup and one complete test (usually under 150 lines).
 
 ### Subtype splitting (phase 2)
 
@@ -64,15 +68,11 @@ ask before: unit vs integration choice, changing shared fixtures, polymorphic ty
 
 Expected values in tests come from requirements, specs or contracts. The skill links to them and never restates them.
 
-## Optional: workflow mode (Claude Code)
-
-If the Workflow tool is available, `workflows/testprint.js` runs the same phases with per-phase model tiers.
-
 ## Common mistakes
 
 | Mistake | Do this instead |
 |---|---|
-| Reading every test file | 2–3 samples per type, then grep to count |
+| Reading every test file | Samples per type per the sample level (default `standard`), then grep to count |
 | Copying test data or expected values into the skill | Link fixture files and the contract/spec |
 | One pattern for all unit tests | Split subtypes when assertion or setup styles differ |
 | Only extracting what works | Also extract what breaks (pitfalls) |
