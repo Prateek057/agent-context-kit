@@ -88,6 +88,8 @@ Language support for modernprint (Java/Kotlin only for now) is stated once, in [
 
 The skills dir is `.claude/skills/` on Claude Code, `.gemini/skills/` on Gemini CLI and `.agents/skills/` everywhere else.
 
+**Optional code graph.** If a [graphify](https://github.com/safishamsi/graphify) graph exists (`graphify-out/`, built code-only), codeprint and modernprint can use it as evidence (`--graph`), and the contextprint audit reports whether it is fresh. The graph says what *is*; the documents above say what *should be*. Rules: [`_shared/graph-input.md`](./_shared/graph-input.md).
+
 ## How
 
 ### How the tools work together
