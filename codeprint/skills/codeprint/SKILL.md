@@ -48,26 +48,16 @@ Announce each phase as `[phase N/6] <name>`. Read the phase's reference file jus
 | 5 | Write `patterns/SKILL.md` | `references/output-format.md` |
 | 6 | Write `use-patterns/SKILL.md`, add the route line, report | `references/use-patterns-template.md` |
 
-Also check in phase 1 whether the repo has requirements, specs, contracts or ADRs (for example `REQUIREMENTS.md`,
-`specs/`, `contracts/`, `*.rules.yaml`, `openapi.*`, `decisions/`, `adr/`). If so, the output links to them and
-never restates their values. Also record the decision sources (`references/decisions.md`).
+Phase 1 also records the decision documents the output must link to instead of restating (`references/topology.md`).
 
 Sparse-repo check in phase 1: if most subtypes have fewer than about 3 files, report "too little code to observe
 conventions". Suggest `--mode from-decisions` if decision documents exist, otherwise contextprint. Do not silently
 write a thin observed skill.
 
-## Sampling budget
+Sampling budget (at most 8 subtypes, 2–3 files each, counts by search): `references/extraction.md`.
 
-- At most 8 subtypes (highest file count first). Note any you skipped.
-- 2–3 files per subtype, preferring files with real logic. Read enough of each file to see the constructor and
-  one complete method (usually under 150 lines), not the whole file.
-- To count a convention, use search (grep/glob) across the subtype instead of reading more files. Counts feed
-  the `(observed n/m)` labels.
-
-## Optional: workflow mode (Claude Code)
-
-If the Workflow tool is available, `workflows/codeprint.js` runs the same phases with per-phase model tiers.
-Otherwise run the phases above in the session. The output rules are identical.
+Optional workflow mode (Claude Code): if the Workflow tool is available, `workflows/codeprint.js` runs the same
+phases with per-phase model tiers. The output rules are identical.
 
 ## Common mistakes
 

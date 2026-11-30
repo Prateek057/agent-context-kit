@@ -32,6 +32,7 @@ Determine repository type before any other analysis. Topology dictates how to sc
 
 - Context documents: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `REQUIREMENTS.md`, `specs/`, `contracts/`, `*.rules.yaml`,
   `openapi.*`, `*.schema.json`, `decisions/`, `adr/`. The output links to these instead of restating values.
+- Decision sources and their precedence (see `decisions.md`), for phase 4b.
 - Where generated skills go (see `generated-output.md` §1).
 - Current commit: `git rev-parse --short HEAD` (or `none` outside git), for the provenance line.
 

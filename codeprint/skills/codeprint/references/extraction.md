@@ -3,7 +3,7 @@
 ## Purpose
 Turn a few representative files per subtype into conventions with evidence counts.
 
-## Procedure (per subtype, top 8 by file count)
+## Procedure (per subtype, top 8 by file count; note any subtypes you skipped)
 
 1. Pick 2–3 samples: prefer files with real logic (validation + business logic + logging for handlers,
    several methods for repositories), and recent ones (git date) over old ones.
