@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GENERATORS = ("codeprint", "testprint", "infraprint")
 SHARED_RULES = GENERATORS + ("blueprint", "modernprint")
 GRAPH_INPUT = ("codeprint", "modernprint", "contextprint")  # tools that read an optional graphify graph
+SAMPLING = GENERATORS + ("modernprint",)  # tools with the shared --sample option (_shared/sampling.md)
 ok = True
 
 
@@ -33,6 +34,19 @@ graph_rules = (ROOT / "_shared/graph-input.md").read_text()
 for tool in GRAPH_INPUT:
     copies = list((ROOT / tool / "skills").glob("*/references/graph-input.md"))
     check(copies and all(c.read_text() == graph_rules for c in copies), f"{tool}: references/graph-input.md matches _shared")
+sampling_rules = (ROOT / "_shared/sampling.md").read_text()
+for tool in SAMPLING:
+    copies = list((ROOT / tool / "skills").glob("*/references/sampling.md"))
+    check(copies and all(c.read_text() == sampling_rules for c in copies), f"{tool}: references/sampling.md matches _shared")
+
+# 1b. --sample: one Arguments-table row per sampling tool, default standard, linking references/sampling.md
+for tool in SAMPLING:
+    tables = list((ROOT / tool / "skills").glob("*/SKILL.md")) + list((ROOT / tool / "skills").glob("*/references/arguments.md"))
+    rows = [l for f in tables for l in f.read_text().splitlines() if l.startswith("| `--sample` |")]
+    cells = [c.strip() for c in rows[0].split("|")[1:-1]] if len(rows) == 1 else []
+    check(len(cells) == 3 and cells[2] == "`standard`" and "sampling.md" in cells[1]
+          and all(f"`{v}`" in cells[1] for v in ("quick", "standard", "thorough", "<N>%")),
+          f"{tool}: Arguments table lists --sample (quick|standard|thorough|<N>%, default standard, links sampling.md)")
 
 # 2. portable frontmatter: name + description only, name matches the folder
 for p in skills:
@@ -76,6 +90,29 @@ if node and workflows:
     for w in workflows:
         src = w.read_text()
         check("first 60 lines" not in src and "compressed" not in src.lower(), f"{w.relative_to(ROOT)}: no compressed-output mode")
+    # 5b. --sample in workflows: run each sampling block and compare with _shared/sampling.md §1
+    KINDS = {"codeprint": (4, 8, 12), "testprint": (4, 4, 6), "infraprint": (4, 5, 8)}
+    kinds = [{"fileCount": n} for n in (40, 30, 20, 12, 9, 7, 6, 5, 4, 3, 2, 2, 1)]  # 13 kinds, 12 with >= 2 files
+    for tool, (q, s, t) in KINDS.items():
+        src = (ROOT / tool / "workflows" / f"{tool}.js").read_text()
+        block = re.search(r"(?ms)^// --sample.*?^const MAX_SAMPLE_PATHS.*?$", src)
+        js = ("const out={};for(const a of ['quick','standard','thorough','10%','150%','abc']){const logs=[];"
+              "const f=new Function('args','log',process.argv[1]+';return {sample,top:pickKinds(JSON.parse(process.argv[2])).length,"
+              "reads:[40,12,3].map(readsFor)}');out[a]=f({sample:a},m=>logs.push(m));out[a].warned=logs.length>0}"
+              "console.log(JSON.stringify(out))")
+        r = subprocess.run([node, "-e", js, block.group(0) if block else "", json.dumps(kinds)], capture_output=True, text=True)
+        try:
+            o = json.loads(r.stdout)
+        except ValueError:
+            o = {}
+        want = {"quick": ("quick", q, [1, 1, 1]), "standard": ("standard", s, [3, 3, 3]),
+                "thorough": ("thorough", t, [5, 5, 3]), "10%": ("10%", 12, [4, 2, 2]),
+                "150%": ("standard", s, [3, 3, 3]), "abc": ("standard", s, [3, 3, 3])}
+        got = {k: (v["sample"], v["top"], v["reads"]) for k, v in o.items()}
+        check(got == {k: (a, b, c) for k, (a, b, c) in want.items()} and o["150%"]["warned"] and not o["10%"]["warned"],
+              f"{tool}.js: --sample levels match sampling.md (kinds {q}/{s}/{t}, reads, invalid -> standard) {r.stderr[-200:]}".rstrip())
+        check("(sample: ${sample})" in src and "STOP_EARLY" in src.split("const RULES", 1)[1],
+              f"{tool}.js: provenance records the level, extract prompt has the stop-early rule")
 else:
     print("SKIP workflows: node not found")
 
@@ -102,9 +139,10 @@ with tempfile.TemporaryDirectory() as tmp:
     head = g("rev-parse", "--short", "HEAD").stdout.strip()
     for name in ("patterns", "test-patterns"):
         tool = "codeprint" if name == "patterns" else "testprint"
+        sampled = "sampled: 4 files (sample: quick) | " if tool == "codeprint" else ""  # testprint: older form
         (t / f".agents/skills/{name}").mkdir(parents=True)
         (t / f".agents/skills/{name}/SKILL.md").write_text(
-            f"---\nname: {name}\ndescription: x\n---\n<!-- generated-by: {tool} 2.0.0 | commit: {head} | status: draft -->\n")
+            f"---\nname: {name}\ndescription: x\n---\n<!-- generated-by: {tool} 2.0.0 | commit: {head} | {sampled}status: draft -->\n")
     (t / "src/m0.py").write_text("x = 99\n")
     g("add", "-A"); g("commit", "-qm", "change code")
     r = subprocess.run([sys.executable, str(PLAN), "--root", tmp, "--format", "json"], capture_output=True, text=True)
@@ -113,6 +151,9 @@ with tempfile.TemporaryDirectory() as tmp:
     check(st == {"codeprint": "refresh", "testprint": "ok", "infraprint": "skip"}, f"blueprint plan statuses {st}")
     check(p["tools"]["codeprint"]["changed_since"] == ["src/m0.py"], "blueprint plan: changed code files listed")
     check(any("test-patterns" in w and "not routed" in w for w in p["warnings"]), "blueprint plan: unrouted skill warned")
+    smp = {k: v["sample"] for k, v in p["tools"].items()}
+    check(smp == {"codeprint": "quick", "testprint": "standard", "infraprint": "standard"},
+          f"blueprint plan: sample level from provenance, older lines = standard {smp}")
 
 # 8. per-tool suites
 for suite in sorted(ROOT.glob("*/tests/run_tests.py")):

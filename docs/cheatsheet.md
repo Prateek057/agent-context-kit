@@ -24,6 +24,7 @@ tools write is a **draft with evidence labels**. People decide.
 | See what recipes would change (no code change) | modernprint | `/modernprint --phase 2` | patches per slice, CVE/JDK reports, test and coverage baseline |
 | Migrate one approved slice | modernprint | `/plan` then `/modernprint --phase 3 --slice S1` | branch with characterization tests, recipe changes, gate results |
 | A graphify graph exists (optional) | modernprint, codeprint, contextprint | auto-detected from `./graphify-out`, or `--graph <dir>` | package deps, cycles, hubs, slice impact as evidence (what is, may be stale); audit reports freshness |
+| Faster first look, or a deeper read | codeprint, testprint, infraprint, modernprint (blueprint passes it on) | `--sample quick`, `--sample thorough` or `--sample 10%` (default `standard`) | fewer or more files read fully; counts still search all files ([sampling.md](../_shared/sampling.md)) |
 
 modernprint is Java/Kotlin only for now.
 

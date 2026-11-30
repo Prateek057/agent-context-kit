@@ -90,6 +90,8 @@ The skills dir is `.claude/skills/` on Claude Code, `.gemini/skills/` on Gemini 
 
 **Optional code graph.** If a [graphify](https://github.com/safishamsi/graphify) graph exists (`graphify-out/`, built code-only), codeprint and modernprint can use it as evidence (`--graph`), and the contextprint audit reports whether it is fresh. The graph says what *is*; the documents above say what *should be*. Rules: [`_shared/graph-input.md`](./_shared/graph-input.md).
 
+**Sample level.** codeprint, testprint, infraprint and modernprint share `--sample quick|standard|thorough|<N>%` (default `standard`, the earlier behaviour; blueprint passes it on): it changes how many files are read fully, never how conventions are counted. Rules: [`_shared/sampling.md`](./_shared/sampling.md).
+
 ## How
 
 ### How the tools work together
