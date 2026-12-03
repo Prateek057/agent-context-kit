@@ -39,6 +39,7 @@ modernprint is Java/Kotlin only for now.
 | `--arch-rules` | draft ArchUnit boundary rules (frozen today, target rules off until their slice) |
 | `--target-java 21` | target JDK |
 | `--graph <dir>` / `--graph none` | use or ignore an optional graphify graph (default: `./graphify-out` if present) |
+| `--sample thorough` / `--sample 10%` | read more entry points per capability in Phase 1 (default `standard`; `quick` for a first look) |
 
 ## 4. Engagement flow (who, what, which tool)
 

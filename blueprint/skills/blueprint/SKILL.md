@@ -18,10 +18,12 @@ under its own rules. The rules for generated files are in
 
 Documents that decide win over skills that describe. A generated skill links to a contract; it never copies it.
 
-## Modes
+## Arguments
 
-- **setup** (default): first run in a repository.
-- **refresh**: re-run only the tools whose files changed since the commit recorded in their provenance line.
+| Argument | Values | Default |
+|---|---|---|
+| mode | **setup** (first run) or **refresh** (re-run only tools whose files changed since their provenance commit) | `setup` |
+| `--sample` | `quick`, `standard`, `thorough` or `<N>%`, passed unchanged to each generator (`../codeprint/references/sampling.md`) | `standard`; in refresh, the level `plan.py` reports per tool |
 
 ## Before you start
 
@@ -45,9 +47,8 @@ Documents that decide win over skills that describe. A generated skill links to 
 1. **contextprint**, only if the user asked for it: scaffold or write the approved documents first, so the
    generators can link to contracts instead of inventing values.
 2. **codeprint**, **testprint**, **infraprint** for the approved rows: open each tool's `SKILL.md` and follow it
-   fully. Use one skills dir for all of them (pick it once, per the generated-output rules). If the user gave
-   `--sample <level>`, pass it unchanged to each generator; in refresh mode without it, reuse the level `plan.py`
-   reports per tool (`sample`, `standard` for older output). Levels: `../codeprint/references/sampling.md`.
+   fully. Use one skills dir for all of them (pick it once, per the generated-output rules). Pass `--sample` as
+   in the Arguments table (`plan.py` reports `standard` for older output).
 3. Between tools, carry over only facts: the skills dir, the AGENTS.md path, the contracts list. Do not pass one
    tool's conventions to the next.
 
